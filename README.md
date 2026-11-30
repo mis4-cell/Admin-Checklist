@@ -38,7 +38,7 @@ A website for daily and weekly zone checklists. It runs on **GitHub** (stores th
 Each box opens a pop-up with the full table:
 - **Manage Checklist:** all submitted checklists. Admin also gets a **Checklist tasks** tab to edit the task list.
 - **Manage Issues:** every issue, with search, filters, an Update button on each row, and a CSV download.
-- **Manage Users** (Admin only): add people, set the role, tick **Checklist** access, reset passwords, disable or delete people.
+- **Manage Users** (Admin only): add people, edit their name, **sign-in name**, phone and department, set the role, tick **Checklist** access, reset passwords, disable or delete people.
 
 ---
 
@@ -86,7 +86,13 @@ The SQL file from Step 2 already created your admin login. Open your link and si
 - **Your name:** **Admin**
 - **Password:** **Admin@123**
 
-Admin@123 is easy to guess. You can change it with **Change password** at the bottom-left. If you ever forget it, run `supabase-setup.sql` again and the password goes back to Admin@123.
+Admin@123 is easy to guess. Change it with **Change password** at the bottom-left; only Admin sees this option.
+
+If you forget the Admin password, run this in the Supabase SQL Editor. Replace `NewPass123` with your new password, and `admin` with your sign-in name if you changed it, using dots instead of spaces:
+```sql
+update auth.users set encrypted_password = extensions.crypt('NewPass123', extensions.gen_salt('bf'))
+where email = 'admin@sunstarforge.com';
+```
 
 ### Step 7: Give people access
 1. Share your website link with everyone. They click **Register with your name** and become **Employees**, who can raise issues.
