@@ -389,7 +389,9 @@ const demoApi = {
   },
   async setPassword(id,pw){ demoStore.db.users.find(u=>u.id===id).password=pw; demoStore.save(); },
   async setActive(id,on){ demoStore.db.users.find(u=>u.id===id).active=on; demoStore.save(); },
-  async deleteUser(id){ const db=demoStore.db; db.users=db.users.filter(u=>u.id!==id); demoStore.save(); }
+  async deleteUser(id){ const db=demoStore.db; db.users=db.users.filter(u=>u.id!==id); demoStore.save(); },
+  async setLogin(id,email){ const db=demoStore.db; if(db.users.some(u=>u.email===email&&u.id!==id)) throw new Error("This sign-in name is already used by someone else.");
+    db.users.find(u=>u.id===id).email=email; demoStore.save(); }
 };
 
 /* =====================================================================
@@ -482,6 +484,8 @@ const liveApi = {
   async setPassword(id,pw){ chk(await sb.rpc("admin_set_password",{target:id,new_password:pw})); },
   async setActive(id,on){ chk(await sb.rpc("admin_set_active",{target:id,make_active:on})); },
   async deleteUser(id){ chk(await sb.rpc("admin_delete_user",{target:id})); },
+  async setLogin(id,email){ const r=await sb.rpc("admin_set_login",{target:id,new_email:email});
+    if(r.error){ if(/function .*admin_set_login|schema cache/i.test(r.error.message)) throw new Error("Run the latest supabase-setup.sql in Supabase first."); throw new Error(r.error.message); } },
   async signOut(){ await sb.auth.signOut(); },
   async changePassword(pw){ const {error}=await sb.auth.updateUser({password:pw}); if(error) throw new Error(error.message); },
   async listTasks(){ return chk(await sb.from("tasks").select("*").order("frequency").order("task_no")); },
@@ -1242,10 +1246,10 @@ function drawUsers(){
   const list=U_LIST.filter(u=>(UM.role==="All"||u.role===UM.role)&&(!q||[u.full_name,u.phone,u.department,u.email].join(" ").toLowerCase().includes(q)))
     .sort((a,c)=>(order[a.role]-order[c.role])||String(a.full_name||"").localeCompare(String(c.full_name||"")));
   if(!list.length){ b.innerHTML='<div class="empty">No people match.</div>'; return; }
-  b.innerHTML='<div class="tbl-wrap"><table><thead><tr><th>Name</th><th>Signs in with</th><th>Phone No.</th><th>Department</th><th>Role</th><th>Checklist</th><th>Status</th><th>Actions</th></tr></thead><tbody>'+
+  b.innerHTML='<div class="tbl-wrap"><table><thead><tr><th>Name</th><th>Signs in with (editable)</th><th>Phone No.</th><th>Department</th><th>Role</th><th>Checklist</th><th>Status</th><th>Actions</th></tr></thead><tbody>'+
     list.map(u=>{ const me=u.id===S.user.id, on=u.active!==false;
       return '<tr data-id="'+esc(u.id)+'"><td style="min-width:150px"><input type="text" class="uName" value="'+esc(u.full_name)+'"></td>'+
-      '<td class="nowrap">'+esc(loginName(u.email))+(me?' <span class="help">(you)</span>':'')+'</td>'+
+      '<td style="min-width:150px"><input type="text" class="uLogin" value="'+esc(loginName(u.email))+'" title="The name this person types to sign in" spellcheck="false">'+(me?'<span class="help">(you)</span>':'')+'</td>'+
       '<td style="min-width:120px"><input type="tel" class="uPhone" value="'+esc(u.phone||"")+'"></td>'+
       '<td style="min-width:130px"><input type="text" class="uDept" value="'+esc(u.department||"")+'"></td>'+
       '<td style="min-width:130px"><select class="uRole"'+(me?' disabled title="You cannot change your own role"':'')+'>'+Object.keys(ROLE_LABEL).map(r=>'<option value="'+r+'"'+(u.role===r?' selected':'')+'>'+ROLE_SHORT[r]+'</option>').join("")+'</select></td>'+
@@ -1260,6 +1264,13 @@ function drawUsers(){
     const tr=e.target.closest("tr"), id=tr.dataset.id, u=U_LIST.find(x=>String(x.id)===id), who=u.full_name||loginName(u.email);
     try{
       if(a==="save"){ const role=$(".uRole",tr).value;
+        const newLogin=$(".uLogin",tr).value.trim(), newEmail=toEmail(newLogin);
+        if(newEmail!==String(u.email||"").toLowerCase()){
+          const bad=checkName(newLogin); if(bad){ toast("Sign-in name: "+bad); return; }
+          if(!(await confirmBox(who+" will sign in with “"+newLogin+"” from now on (their password stays the same). Continue?","Change"))) return;
+          await api.setLogin(id,newEmail);
+          if(id===S.user.id){ S.user.email=newEmail; $("#whoEmail").textContent="Signs in as: "+loginName(newEmail); }
+        }
         await api.updateProfile(id,{full_name:$(".uName",tr).value.trim()||u.full_name, phone:$(".uPhone",tr).value.trim()||null, department:$(".uDept",tr).value.trim()||null, role, checklist_access: role==="admin"||$(".uChk",tr).checked});
         toast("Saved "+who); if(id===S.user.id){ S.user.name=$(".uName",tr).value.trim()||S.user.name; $("#whoName").textContent=S.user.name; } loadUsers(); }
       if(a==="pw"){
