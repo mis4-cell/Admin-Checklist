@@ -14,18 +14,31 @@ A website for daily and weekly zone checklists. It runs on **GitHub** (stores th
 | `README.md` | This guide | Upload it if you like. |
 
 ## What the app does
-- **Login:** a short login ID such as **Admin** or **ramesh**, plus a password.
-- **Checklist tab** (everyone):
-  - **Daily** and **Weekly** buttons.
-  - Columns: Task ID, Description, Responsible Department (Daily only, a dropdown), Frequency, Status (Yes/No/NA) and Remarks.
-  - Status is required on every row, and so is the Department on Daily. Remarks are optional.
-  - **▼ Filter** opens a popup: Department and Date on Daily, Date only on Weekly.
-  - Each new day starts empty. After submitting, that day is locked and saved.
-- **Admin only:**
-  - **Records:** see, edit or delete every submission, filter by date and download CSV.
-  - **Manage Tasks:** add, edit, renumber or switch off tasks, and paste a list from Word or Excel.
-  - **Users:** add zone leaders, reset passwords, disable or delete them.
-- **Zone leaders** see only the Checklist tab.
+
+**Signing in**
+- Everyone signs in with their **name** and a password.
+- New people click **Register with your name** on the sign-in page. They enter their name, phone, department and password.
+- Admin can also add people in **Master → Manage Users**.
+
+**Roles**
+
+| Role | Sees | Can do |
+|---|---|---|
+| **Admin** | Admin & Civil Issues, Checklist, Master (3 boxes) | Everything: edit records, tasks and issues, delete, manage users and permissions. |
+| **Manager** (Admin & Civil dept.) | Admin & Civil Issues, Master (2 boxes) | See all issues and update TAT (Admin), TAT (Civil), dates, Work Status and Remarks. View all checklists (read-only). |
+| **Employee** | Admin & Civil Issues | Raise issues and see the status of their own issues. |
+| **+ Checklist access** | adds the Checklist tab | Any person the admin ticks can fill the Daily/Weekly checklist. |
+
+**Admin & Civil Issues tab**
+- The form has: Employee Name, Phone No., Department, Any Problem, Any Image of the Problem (optional photo) and Work Urgency.
+- Admin and managers fill in: TAT (Admin), TAT (Civil), Expected Date to Complete, Actual Date of Work complete, Work Status and Remarks.
+- When Work Status is set to Completed, the Actual Date fills in by itself.
+
+**Master tab**
+Each box opens a pop-up with the full table:
+- **Manage Checklist:** all submitted checklists. Admin also gets a **Checklist tasks** tab to edit the task list.
+- **Manage Issues:** every issue, with search, filters, an Update button on each row, and a CSV download.
+- **Manage Users** (Admin only): add people, set the role, tick **Checklist** access, reset passwords, disable or delete people.
 
 ---
 
@@ -70,15 +83,17 @@ Instead of steps 2 to 4, you can choose **+ New**, then **Blueprint**, and pick 
 
 ### Step 6: Sign in as admin
 The SQL file from Step 2 already created your admin login. Open your link and sign in:
-- **Login ID:** **Admin**
+- **Your name:** **Admin**
 - **Password:** **Admin@123**
 
 Admin@123 is easy to guess. You can change it with **Change password** at the bottom-left. If you ever forget it, run `supabase-setup.sql` again and the password goes back to Admin@123.
 
-### Step 7: Add your zone leaders
-1. In the app, go to **USERS → Add a user**.
-2. Enter a name, a login ID (for example **ramesh**), a password and the role **Zone leader**.
-3. Send them the link, their login ID and their password.
+### Step 7: Give people access
+1. Share your website link with everyone. They click **Register with your name** and become **Employees**, who can raise issues.
+2. As Admin, open **Master → Manage Users**:
+   - **Admin & Civil department people:** set Role to **Manager**, then press **Save** on their row.
+   - **People who fill the checklist:** tick **Checklist**, then press **Save** on their row.
+3. You can also add people yourself with **Add a person**. Their name is what they sign in with.
 
 ---
 
@@ -87,4 +102,5 @@ Admin@123 is easy to guess. You can change it with **Change password** at the bo
   - When you upload new versions, **don't overwrite `config.js`** unless the new copy has your keys in it.
 - **Backups:** once a month, go to **Records → All dates → Download CSV**.
 - **Paused project:** free Supabase projects pause after about a week with no use. If the app can't load data, open supabase.com and click **Restore project**. Nothing is lost.
-- **Login IDs:** they are saved as `id@sunstarforge.com` because Supabase needs an e-mail format. No e-mails are ever sent.
+- **Names as logins:** Supabase needs an e-mail format, so "Ramesh Kumar" is saved as `ramesh.kumar@sunstarforge.com`. No e-mails are ever sent. Names must use English letters. If two people share a name, the second registers with a surname or a number, for example "Ramesh Kumar 2".
+- **Photos:** they are shrunk before upload (usually 100 to 300 KB). The free Supabase plan includes 1 GB, which is roughly 4,000 or more photos.
