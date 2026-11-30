@@ -26,7 +26,7 @@
   .login-card p.sub{margin:0 0 20px;color:var(--muted)}
   .field{display:flex;flex-direction:column;gap:5px;margin-bottom:14px}
   .field label{font-size:12px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
-  input[type=text],input[type=email],input[type=password],input[type=date],input[type=number],select,textarea{
+  input[type=text],input[type=email],input[type=password],input[type=date],input[type=number],input[type=tel],select,textarea{
     border:1px solid var(--line);background:#fff;border-radius:8px;padding:8px 10px;outline:none;width:100%}
   input:focus,select:focus,textarea:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(139,94,52,.15)}
   .demo-hint{margin-top:16px;padding:10px 12px;background:var(--info-bg);border:1px dashed var(--side-dark);border-radius:8px;font-size:13px;color:var(--muted)}
@@ -76,6 +76,7 @@
   tr.missing td{background:var(--warn-bg)!important}
   tr.missing select{border-color:var(--bad)}
   td.id{width:70px;font-weight:700;color:var(--accent-dark)}
+  #clCard th:first-child,.modal th:first-child{white-space:nowrap}
   td.status{width:130px}
   td.remarks{min-width:200px}
   td.dept{min-width:215px}
@@ -91,7 +92,39 @@
   .msg.ok{color:var(--ok);font-weight:600}
   .lock-banner{margin:12px 14px 0;padding:10px 12px;border-radius:8px;background:#e9f4ec;border:1px solid #b9dcc5;color:#245c3a}
   .counts span{margin-right:10px;font-weight:700}
-  .ugrid{display:grid;grid-template-columns:1.2fr 1.4fr 1fr 1.1fr auto;gap:10px;align-items:end}
+  .ugrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px 14px;align-items:end}
+  .igrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px 14px}
+  textarea{resize:vertical;min-height:60px}
+  .field.bad input,.field.bad select,.field.bad textarea{border-color:var(--bad);background:var(--warn-bg)}
+  .field label.chk,.chk{display:flex;align-items:center;gap:8px;font-size:14px;text-transform:none;letter-spacing:0;color:var(--ink);font-weight:500;min-height:38px}
+  .chk input{width:18px;height:18px}
+  .prev{display:flex;align-items:center;gap:12px;margin-top:8px}
+  .prev img{max-height:110px;max-width:180px;border-radius:8px;border:1px solid var(--line)}
+  .pill{display:inline-block;padding:2px 9px;border-radius:20px;font-size:12px;font-weight:700;white-space:nowrap}
+  .s-Pending{background:#fdecea;color:#a23224}.s-In-Progress{background:#fff1cc;color:#7a5a00}.s-On-Hold{background:#ece6dc;color:#5f5244}.s-Completed{background:#e2f2e7;color:#226640}
+  .u-High{background:#b23b2e;color:#fff}.u-Medium{background:#f3d38a;color:#5c4300}.u-Low{background:#e3dccf;color:#4f4336}
+  td.prob{min-width:220px;max-width:360px;white-space:pre-wrap}
+  td.nowrap,.nowrap{white-space:nowrap}
+  .rotext{padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:#f8f2e8;min-height:38px;white-space:pre-wrap}
+  .sect{font-weight:700;color:var(--accent-dark);border-top:1px solid var(--line);padding-top:12px;margin-bottom:10px}
+  .chips{display:flex;gap:8px;flex-wrap:wrap;padding:10px 14px 0}
+  .chip{background:#fff;border:1px solid var(--line);border-radius:20px;padding:4px 10px;font-size:13px}
+  .wrapbar{border-bottom:0}
+  .master-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:16px}
+  .mcard{display:flex;flex-direction:column;gap:6px;align-items:flex-start;text-align:left;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:20px;cursor:pointer;box-shadow:var(--shadow);transition:transform .12s,border-color .12s}
+  .mcard:hover{border-color:var(--accent);transform:translateY(-2px)}
+  .mcard b{font-size:17px;color:var(--accent-dark)}
+  .mcard .mi{width:46px;height:46px;border-radius:12px;background:var(--accent);color:#fff;display:flex;align-items:center;justify-content:center;margin-bottom:4px}
+  .mcount{margin-top:6px;font-size:13px;font-weight:700;color:var(--ink)}
+  .modal.full{max-width:1500px;width:calc(100vw - 28px)}
+  .modal-bg:has(.modal.full){padding:14px}
+  .mhead{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:12px 16px;border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--panel);z-index:3;border-radius:12px 12px 0 0}
+  .modal .mhead h3{border:0;padding:0;margin-right:auto}
+  .big-body{padding:14px 16px 18px}
+  .big-body .card{box-shadow:none}
+  .switch-link{margin-top:14px;text-align:center;font-size:14px}
+  .switch-link a{color:var(--accent-dark);font-weight:700;cursor:pointer;text-decoration:underline}
+  @media (prefers-reduced-motion:reduce){.mcard{transition:none}.mcard:hover{transform:none}}
   .uActs{white-space:nowrap}
 
   /* ---------- filter popup ---------- */
@@ -110,6 +143,7 @@
   .help{font-size:13px;color:var(--muted);line-height:1.5}
   .toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 16px;border-radius:8px;z-index:60;box-shadow:var(--shadow)}
 
+  @media (max-width:1000px){ .igrid{grid-template-columns:repeat(2,minmax(0,1fr))} .ugrid{grid-template-columns:repeat(2,minmax(0,1fr))} }
   @media (max-width:800px){
     #appView{flex-direction:column}
     .sidebar{width:auto;flex:none;border-right:0;border-bottom:1px solid var(--side-dark);padding:10px}
@@ -119,7 +153,7 @@
     .nav-group{display:none}
     .side-foot{flex-direction:row;margin-top:6px;padding-top:0}
     .main{padding:14px}
-    .grid2,.ugrid{grid-template-columns:1fr}
+    .grid2,.ugrid,.igrid{grid-template-columns:1fr}
     .popup{right:auto;left:0}
   }
 </style>
@@ -130,22 +164,37 @@
 <div id="loginView" class="hidden">
   <form class="login-card" id="loginForm" autocomplete="on">
     <h1 class="app-title">Zone Leader Checklist</h1>
-    <p class="sub">Sign in with the login ID and password your admin gave you.</p>
-    <div class="field"><label for="liEmail">Login ID</label><input type="text" id="liEmail" required autocomplete="username" autocapitalize="none" spellcheck="false"></div>
+    <p class="sub">Sign in with your name and password.</p>
+    <div class="field"><label for="liEmail">Your name</label><input type="text" id="liEmail" required autocomplete="username" spellcheck="false" placeholder="e.g. Ramesh Kumar"></div>
     <div class="field"><label for="liPass">Password</label><input type="password" id="liPass" required autocomplete="current-password"></div>
     <button class="btn full" type="submit" id="liBtn">Sign in</button>
     <p class="msg err" id="liMsg"></p>
+    <p class="switch-link">New here? <a id="toReg">Register with your name</a></p>
     <div class="demo-hint hidden" id="demoHint">
       <b>Demo mode</b> (no Supabase keys in config.js yet).<br>
       Admin: <code>Admin</code> / <code>Admin@123</code><br>
-      Zone leader: <code>leader</code> / <code>leader123</code>
+      Manager: <code>Manager</code> / <code>manager123</code><br>
+      Employee with checklist: <code>Leader</code> / <code>leader123</code><br>
+      Employee: <code>Employee</code> / <code>employee123</code>
     </div>
+  </form>
+  <form class="login-card hidden" id="regForm" autocomplete="on" novalidate>
+    <h1>Register</h1>
+    <p class="sub">Create your login. You will sign in with your <b>name</b> and this password.</p>
+    <div class="field"><label for="rgName">Full name <span class="req">*</span></label><input type="text" id="rgName" autocomplete="name" placeholder="e.g. Ramesh Kumar"></div>
+    <div class="field"><label for="rgPhone">Phone No. <span class="req">*</span></label><input type="tel" id="rgPhone" inputmode="tel" placeholder="10-digit mobile"></div>
+    <div class="field"><label for="rgDept">Department <span class="req">*</span></label><input type="text" id="rgDept" placeholder="e.g. Production"></div>
+    <div class="field"><label for="rgPass">Password (min 6 characters) <span class="req">*</span></label><input type="password" id="rgPass" autocomplete="new-password"></div>
+    <div class="field"><label for="rgPass2">Repeat password <span class="req">*</span></label><input type="password" id="rgPass2" autocomplete="new-password"></div>
+    <button class="btn full" type="submit" id="rgBtn">Register</button>
+    <p class="msg err" id="rgMsg"></p>
+    <p class="switch-link">Already registered? <a id="toLogin">Sign in</a></p>
   </form>
   <form class="login-card hidden" id="setupForm" autocomplete="on">
     <h1>Create admin account</h1>
     <p class="sub">Welcome! This is the first time the app is opened. The account you create now is the <b>admin</b>. After this, this screen never appears again.</p>
     <div class="field"><label for="suName">Your name</label><input type="text" id="suName" required></div>
-    <div class="field"><label for="suEmail">Login ID (e.g. Admin)</label><input type="text" id="suEmail" required autocomplete="username" autocapitalize="none" spellcheck="false"></div>
+    <div class="field"><label for="suEmail">Sign-in name (e.g. Admin)</label><input type="text" id="suEmail" required autocomplete="username" autocapitalize="none" spellcheck="false"></div>
     <div class="field"><label for="suPass">Password (min 6 characters)</label><input type="password" id="suPass" required autocomplete="new-password"></div>
     <div class="field"><label for="suPass2">Repeat password</label><input type="password" id="suPass2" required autocomplete="new-password"></div>
     <button class="btn full" type="submit" id="suBtn">Create admin account</button>
@@ -159,12 +208,11 @@
     <div class="brand app-title">Zone Leader Checklist</div>
     <div class="who"><b id="whoName"></b><span id="whoEmail"></span><br><span class="role-pill" id="whoRole"></span></div>
     <nav class="nav" id="nav">
-      <div class="nav-group">ZONE LEADER</div>
-      <a data-view="checklist">CHECKLIST</a>
-      <div class="nav-group admin-only">ADMIN</div>
-      <a data-view="records" class="admin-only">RECORDS</a>
-      <a data-view="tasks" class="admin-only">MANAGE TASKS</a>
-      <a data-view="users" class="admin-only">USERS</a>
+      <div class="nav-group">MENU</div>
+      <a data-view="issues">ADMIN &amp; CIVIL ISSUES</a>
+      <a data-view="checklist" class="chk-only">CHECKLIST</a>
+      <div class="nav-group staff-only">ADMIN &amp; CIVIL DEPT.</div>
+      <a data-view="master" class="staff-only">MASTER</a>
     </nav>
     <div class="side-foot">
       <a id="pwLink">Change password</a>
@@ -173,10 +221,9 @@
   </aside>
   <main class="main">
     <div class="demo-banner hidden" id="demoBanner">DEMO MODE: data is kept only in this browser. Add your Supabase keys in <b>config.js</b> to go live.</div>
-    <section id="view-checklist"></section>
-    <section id="view-records" class="hidden"></section>
-    <section id="view-tasks" class="hidden"></section>
-    <section id="view-users" class="hidden"></section>
+    <section id="view-issues"></section>
+    <section id="view-checklist" class="hidden"></section>
+    <section id="view-master" class="hidden"></section>
   </main>
 </div>
 
@@ -204,9 +251,16 @@ function fmtDate(ds){ if(!ds) return ""; const [y,m,d]=ds.split("-").map(Number)
 function fmtDT(iso){ if(!iso) return ""; const d=new Date(iso); return d.toLocaleDateString("en-GB",{day:"2-digit",month:"short",year:"numeric"})+" "+d.toLocaleTimeString("en-GB",{hour:"2-digit",minute:"2-digit"}); }
 /* Login IDs: "Admin" -> admin@<LOGIN_DOMAIN>. Full e-mails also work. */
 const LOGIN_DOMAIN=(CFG.LOGIN_DOMAIN||"sunstarforge.com").replace(/^@/,"").trim().toLowerCase();
-function toEmail(id){ id=String(id||"").trim().toLowerCase(); return id.includes("@") ? id : id+"@"+LOGIN_DOMAIN; }
+/* People sign in with their NAME. "Ramesh Kumar" -> ramesh.kumar@<LOGIN_DOMAIN> (no e-mail is ever sent). */
+function nameSlug(n){ return String(n||"").trim().toLowerCase().replace(/\s+/g,".").replace(/[^a-z0-9._-]/g,"").replace(/\.{2,}/g,".").replace(/^[._-]+|[._-]+$/g,""); }
+function toEmail(id){ id=String(id||"").trim(); return id.includes("@") ? id.toLowerCase() : nameSlug(id)+"@"+LOGIN_DOMAIN; }
+function checkName(n){ n=String(n||"").trim(); if(!n) return "Enter the full name.";
+  if(!/^[A-Za-z0-9 .'_-]+$/.test(n)) return "Please type the name in English letters (A–Z), numbers, spaces, dot or dash.";
+  if(nameSlug(n).length<2) return "The name is too short."; return ""; }
+function loginName(email){ return loginId(email).replace(/\./g," "); }
 function loginId(email){ email=String(email||""); const suf="@"+LOGIN_DOMAIN; return email.toLowerCase().endsWith(suf) ? email.slice(0,-suf.length) : email; }
-function validId(id){ id=String(id||"").trim(); return id.includes("@") ? /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(id) : /^[A-Za-z0-9._-]{2,40}$/.test(id); }
+function validId(id){ return !checkName(id) || /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(String(id||"").trim()); }
+function validIdOld(id){ id=String(id||"").trim(); return id.includes("@") ? /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(id) : /^[A-Za-z0-9._-]{2,40}$/.test(id); }
 function uid(){ return (crypto.randomUUID ? crypto.randomUUID() : "id-"+Date.now()+"-"+Math.random().toString(16).slice(2)); }
 function toast(msg){ $$(".toast").forEach(x=>x.remove()); const t=document.createElement("div"); t.className="toast"; t.textContent=msg; document.body.appendChild(t); setTimeout(()=>t.remove(), 2600); }
 function deptSort(a,b){ if(a===NA_DEPT) return 1; if(b===NA_DEPT) return -1; return a.localeCompare(b); }
@@ -230,17 +284,23 @@ function confirmBox(message, okText="Yes", danger=false){
    Data layer - DEMO (browser storage)
    ===================================================================== */
 const demoStore = (function(){
-  const KEY="zlc_demo_v3"; let mem=null;
+  const KEY="zlc_demo_v4"; let mem=null;
   const SEED_TASKS=[[1, "Floor is clean and free from dust, oil and waste.", "Housekeeping & 5S", "Daily"], [2, "All materials are properly arranged in designated locations.", "Housekeeping & 5S", "Daily"], [3, "Walkways and passages are free from obstructions.", "Housekeeping & 5S", "Daily"], [4, "Scrap and rejected materials are kept in designated areas.", "Housekeeping & 5S", "Daily"], [5, "Dustbins are available and waste segregation is followed.", "Housekeeping & 5S", "Daily"], [6, "Tools and equipment are properly arranged.", "Housekeeping & 5S", "Daily"], [7, "No unwanted material is lying in the working area.", "Housekeeping & 5S", "Daily"], [8, "Employees are wearing required PPE.", "Safety & Security", "Daily"], [9, "Fire extinguishers are accessible and not blocked.", "Safety & Security", "Daily"], [10, "Emergency exits and fire access routes are clear.", "Safety & Security", "Daily"], [11, "Electrical panels are accessible and properly covered.", "Safety & Security", "Daily"], [12, "No unsafe electrical wiring or loose cables.", "Safety & Security", "Daily"], [13, "Machine safety guards are properly installed.", "Safety & Security", "Daily"], [14, "No oil leakage or slippery surfaces.", "Safety & Security", "Daily"], [15, "Safety signboards and floor markings are visible.", "Safety & Security", "Daily"], [16, "Unsafe acts and conditions are reported immediately.", "Safety & Security", "Daily"], [17, "Raw materials are stored at designated locations.", "Material Management", "Daily"], [18, "Finished goods are properly stacked.", "Material Management", "Daily"], [19, "Material movement routes are clear.", "Material Management", "Daily"], [20, "Forklifts and material handling equipment are used safely.", "Material Management", "Daily"], [21, "No material is kept in emergency access areas.", "Material Management", "Daily"], [22, "Glass, fragile and sensitive materials are handled carefully.", "Material Management", "Daily"], [23, "Employees are present as per approved manpower.", "Manpower & Discipline", "Daily"], [24, "Employees are following shift timings.", "Manpower & Discipline", "Daily"], [25, "No unauthorized manpower deployment.", "Manpower & Discipline", "Daily"], [26, "Employees are following workplace discipline.", "Manpower & Discipline", "Daily"], [27, "Drinking water and washroom facilities are maintained.", "Manpower & Discipline", "Daily"], [28, "Any employee safety or welfare issue is reported.", "Manpower & Discipline", "Daily"], [29, "Lights and ventilation are working properly.", "Facility & Maintenance", "Daily"], [30, "Fans and ACs are functioning properly, wherever provided.", "Facility & Maintenance", "Daily"], [31, "No water leakage or drainage blockage.", "Facility & Maintenance", "Daily"], [32, "Doors, shutters and windows are in good condition.", "Facility & Maintenance", "Daily"], [33, "Any civil or maintenance issue is reported.", "Facility & Maintenance", "Daily"], [34, "Pantry and drinking water areas are clean.", "General Administration", "Daily"], [35, "Washrooms are clean and hygienic.", "General Administration", "Daily"], [36, "No unauthorized parking or vehicle movement.", "General Administration", "Daily"], [37, "Company assets are properly maintained.", "General Administration", "Daily"], [38, "All observations are communicated to the concerned department.", "General Administration", "Daily"], [1, "Review overall 5S implementation.", "Not assigned", "Weekly"], [2, "Check housekeeping manpower deployment.", "Not assigned", "Weekly"], [3, "Review pending maintenance complaints.", "Not assigned", "Weekly"], [4, "Check fire safety arrangements.", "Not assigned", "Weekly"], [5, "Review scrap and waste disposal.", "Not assigned", "Weekly"], [6, "Check material stacking and storage practices.", "Not assigned", "Weekly"], [7, "Review safety observations and corrective actions.", "Not assigned", "Weekly"], [8, "Identify unnecessary material and equipment.", "Not assigned", "Weekly"], [9, "Check workplace discipline and employee facilities.", "Not assigned", "Weekly"], [10, "Submit weekly zone inspection report to Admin/HOD.", "Not assigned", "Weekly"]];
   function seed(){
     let id=1;
     const t=SEED_TASKS.map(x=>({id:id++,task_no:x[0],description:x[1],department:x[2],frequency:x[3],active:true}));
     return {
       users:[
-        {id:"u-admin",email:"admin@sunstarforge.com",password:"Admin@123",full_name:"Admin",role:"admin"},
-        {id:"u-leader",email:"leader@sunstarforge.com",password:"leader123",full_name:"Demo Zone Leader",role:"user"}
+        {id:"u-admin",email:"admin@sunstarforge.com",password:"Admin@123",full_name:"Admin",role:"admin",checklist_access:true,phone:"9800000001",department:"Administration"},
+        {id:"u-manager",email:"manager@sunstarforge.com",password:"manager123",full_name:"Manager",role:"manager",checklist_access:false,phone:"9800000002",department:"Admin & Civil"},
+        {id:"u-leader",email:"leader@sunstarforge.com",password:"leader123",full_name:"Leader",role:"employee",checklist_access:true,phone:"9800000003",department:"Production"},
+        {id:"u-emp",email:"employee@sunstarforge.com",password:"employee123",full_name:"Employee",role:"employee",checklist_access:false,phone:"9800000004",department:"Stores"}
       ],
-      tasks:t, nextTaskId:id, submissions:[], session:null
+      tasks:t, nextTaskId:id, submissions:[], session:null, nextIssueId:3,
+      issues:[
+        {id:1,created_at:new Date(Date.now()-2*864e5).toISOString(),created_by:"u-emp",employee_name:"Employee",phone:"9800000004",department:"Stores",problem:"Tube light not working near rack B (sample)",image_path:null,urgency:"Medium",tat_admin:"1 day",tat_civil:null,expected_date:null,actual_date:null,status:"In Progress",remarks:"Electrician informed",updated_at:new Date(Date.now()-864e5).toISOString(),updated_by_name:"Manager"},
+        {id:2,created_at:new Date(Date.now()-3600e3).toISOString(),created_by:"u-leader",employee_name:"Leader",phone:"9800000003",department:"Production",problem:"Water leakage from roof near gate 2 (sample)",image_path:null,urgency:"High",tat_admin:null,tat_civil:null,expected_date:null,actual_date:null,status:"Pending",remarks:null,updated_at:null,updated_by_name:null}
+      ], images:{}
     };
   }
   function load(){
@@ -256,11 +316,11 @@ const demoApi = {
   async init(){},
   async currentUser(){
     const db=demoStore.db; const u=db.users.find(x=>x.id===db.session);
-    return (u && u.active!==false) ? {id:u.id,email:u.email,name:u.full_name,role:u.role} : null;
+    return (u && u.active!==false) ? {id:u.id,email:u.email,name:u.full_name,role:u.role,checklist_access:!!u.checklist_access,phone:u.phone||"",department:u.department||""} : null;
   },
   async signIn(email,pw){
     const db=demoStore.db; const u=db.users.find(x=>x.email.toLowerCase()===email.toLowerCase().trim() && x.password===pw);
-    if(!u) throw new Error("Wrong login ID or password.");
+    if(!u) throw new Error("Wrong name or password.");
     if(u.active===false) throw new Error("Your account is disabled. Please contact the admin.");
     db.session=u.id; demoStore.save();
   },
@@ -298,17 +358,33 @@ const demoApi = {
     Object.assign(s,patch,{updated_at:new Date().toISOString()}); demoStore.save();
   },
   async deleteSubmission(id){ const db=demoStore.db; db.submissions=db.submissions.filter(s=>s.id!==id); demoStore.save(); },
-  async listProfiles(){ return demoStore.db.users.map(u=>({id:u.id,email:u.email,full_name:u.full_name,role:u.role,active:u.active!==false})); },
+  async listProfiles(){ return demoStore.db.users.map(u=>({id:u.id,email:u.email,full_name:u.full_name,role:u.role,active:u.active!==false,checklist_access:!!u.checklist_access,phone:u.phone||"",department:u.department||""})); },
+  async register({name,phone,department,password}){
+    const db=demoStore.db, email=toEmail(name);
+    if(db.users.some(u=>u.email===email)) throw new Error("This name is already registered. If it is you, sign in. Otherwise add your surname or a number (e.g. "+name+" 2).");
+    const u={id:uid(),email,password,full_name:name,role:"employee",checklist_access:false,phone,department,active:true}; db.users.push(u); db.session=u.id; demoStore.save();
+  },
+  async listIssues(mine){ const db=demoStore.db; const me=db.session; const me_u=db.users.find(u=>u.id===me)||{};
+    const staff=me_u.role==="admin"||me_u.role==="manager";
+    return JSON.parse(JSON.stringify((db.issues||[]).filter(i=>(mine||!staff)?i.created_by===me:true))).sort((a,b)=>b.created_at.localeCompare(a.created_at)); },
+  async createIssue(row,blob){ const db=demoStore.db; const id=db.nextIssueId++; let path=null;
+    if(blob){ path=db.session+"/"+Date.now()+".jpg"; db.images[path]=await blobToDataUrl(blob); }
+    db.issues.push({...row,id,created_at:new Date().toISOString(),created_by:db.session,image_path:path,tat_admin:null,tat_civil:null,expected_date:null,actual_date:null,status:"Pending",remarks:null,updated_at:null,updated_by_name:null});
+    demoStore.save(); },
+  async updateIssue(id,patch){ const db=demoStore.db; const i=db.issues.find(x=>x.id===id); const me=db.users.find(u=>u.id===db.session);
+    Object.assign(i,patch,{updated_at:new Date().toISOString(),updated_by_name:me?me.full_name:""}); demoStore.save(); },
+  async deleteIssue(issue){ const db=demoStore.db; db.issues=db.issues.filter(x=>x.id!==issue.id); if(issue.image_path) delete db.images[issue.image_path]; demoStore.save(); },
+  async issueImageUrl(path){ const u=demoStore.db.images[path]; if(!u) throw new Error("Photo not found."); return u; },
   async updateProfile(id,patch){ const u=demoStore.db.users.find(x=>x.id===id); Object.assign(u,patch); demoStore.save(); },
   async needsSetup(){ return !demoStore.db.users.some(u=>u.role==="admin"); },
   async setupAdmin(name,email,pw){
     const db=demoStore.db; const u={id:uid(),email:email.trim().toLowerCase(),password:pw,full_name:name,role:"admin",active:true};
     db.users.push(u); db.session=u.id; demoStore.save();
   },
-  async createUser({name,email,password,role}){
+  async createUser({name,email,password,role,phone,department,checklist_access}){
     const db=demoStore.db; email=email.trim().toLowerCase();
-    if(db.users.some(u=>u.email===email)) throw new Error("This login ID is already taken.");
-    db.users.push({id:uid(),email,password,full_name:name,role,active:true}); demoStore.save();
+    if(db.users.some(u=>u.email===email)) throw new Error("This name is already registered. Add a surname or a number.");
+    db.users.push({id:uid(),email,password,full_name:name,role,active:true,phone,department,checklist_access}); demoStore.save();
   },
   async setPassword(id,pw){ demoStore.db.users.find(u=>u.id===id).password=pw; demoStore.save(); },
   async setActive(id,on){ demoStore.db.users.find(u=>u.id===id).active=on; demoStore.save(); },
@@ -321,13 +397,13 @@ const demoApi = {
 let sb=null;
 function friendlyAuth(m){
   m=String(m||"");
-  if(/invalid login credentials/i.test(m)) return "Wrong login ID or password.";
+  if(/invalid login credentials/i.test(m)) return "Wrong name or password.";
   if(/banned/i.test(m)) return "Your account is disabled. Please contact the admin.";
-  if(/already registered|already been registered|already exists/i.test(m)) return "This login ID is already taken.";
-  if(/database error saving new user/i.test(m)) return "This login ID is not allowed. The admin must add it in Users first.";
+  if(/already registered|already been registered|already exists/i.test(m)) return "This name is already registered. If it is you, sign in. Otherwise add your surname or a number.";
+  if(/database error saving new user/i.test(m)) return "Could not create the login. Ask the admin to run the latest supabase-setup.sql.";
   if(/rate limit/i.test(m)) return "Too many attempts. Wait a few minutes and try again (or switch off 'Confirm email' in Supabase).";
   if(/password/i.test(m) && /(6|short|weak)/i.test(m)) return "Password must be at least 6 characters.";
-  if(/email/i.test(m) && /invalid/i.test(m)) return "Supabase did not accept this login ID. Try another one.";
+  if(/email/i.test(m) && /invalid/i.test(m)) return "This name could not be used as a login. Try adding your surname.";
   return m;
 }
 function chk(r){ if(r.error){ const e=new Error(r.error.message||"Database error"); if(r.error.code==="23505") e.dup=true; throw e; } return r.data; }
@@ -346,9 +422,10 @@ const liveApi = {
     if(!session) return null;
     const u=session.user;
     const r=await sb.from("profiles").select("*").eq("id",u.id).maybeSingle();
+    if(r.error){ await sb.auth.signOut(); throw new Error("Could not read your profile ("+r.error.message+"). Run supabase-setup.sql again in Supabase, then sign in again."); }
     const p=r.data;
     if(!p || p.active===false){ await sb.auth.signOut(); throw new Error(p ? "Your account is disabled. Please contact the admin." : "Your account is not set up. Please contact the admin."); }
-    return {id:u.id,email:u.email,name:p.full_name||u.email,role:p.role||"user"};
+    return {id:u.id,email:u.email,name:p.full_name||u.email,role:p.role||"employee",checklist_access:!!p.checklist_access,phone:p.phone||"",department:p.department||""};
   },
   async signIn(email,pw){
     const {error}=await sb.auth.signInWithPassword({email:email.trim(),password:pw});
@@ -365,13 +442,37 @@ const liveApi = {
     const r=await sb.rpc("claim_admin",{admin_name:name});
     if(r.error) throw new Error("Could not make this account admin: "+r.error.message+". Run the latest supabase-setup.sql and try again.");
   },
-  async createUser({name,email,password,role}){
+  async register({name,phone,department,password}){
+    const email=toEmail(name);
+    const {data,error}=await sb.auth.signUp({email,password,options:{data:{full_name:name,phone,department}}});
+    if(error) throw new Error(friendlyAuth(error.message));
+    if(!data.session) await this.signIn(email,password);
+  },
+  async listIssues(mine){
+    let q=sb.from("issues").select("*").order("created_at",{ascending:false});
+    if(mine) q=q.eq("created_by",S.user.id);
+    return chk(await q);
+  },
+  async createIssue(row,blob){
+    let image_path=null;
+    if(blob){
+      image_path=S.user.id+"/"+Date.now()+"-"+Math.random().toString(36).slice(2,7)+".jpg";
+      const up=await sb.storage.from("issue-images").upload(image_path, blob, {contentType:"image/jpeg", upsert:false});
+      if(up.error) throw new Error("Photo upload failed: "+up.error.message);
+    }
+    const r=await sb.from("issues").insert({...row, image_path, created_by:S.user.id});
+    if(r.error){ if(image_path) await sb.storage.from("issue-images").remove([image_path]); chk(r); }
+  },
+  async updateIssue(id,patch){ chk(await sb.from("issues").update({...patch, updated_at:new Date().toISOString(), updated_by_name:S.user.name}).eq("id",id)); },
+  async deleteIssue(issue){ chk(await sb.from("issues").delete().eq("id",issue.id)); if(issue.image_path) await sb.storage.from("issue-images").remove([issue.image_path]); },
+  async issueImageUrl(path){ const r=await sb.storage.from("issue-images").createSignedUrl(path, 3600); if(r.error) throw new Error(r.error.message); return r.data.signedUrl; },
+  async createUser({name,email,password,role,phone,department,checklist_access}){
     email=email.trim().toLowerCase();
-    chk(await sb.from("allowed_users").upsert({email,full_name:name,role}));
+    chk(await sb.from("allowed_users").upsert({email,full_name:name,role,phone:phone||null,department:department||null,checklist_access:!!checklist_access}));
     // A separate, throw-away connection creates the account so the admin stays signed in.
     const tmp=window.supabase.createClient(CFG.SUPABASE_URL.trim(), CFG.SUPABASE_ANON_KEY.trim(),
       {auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false,storageKey:"zlc-tmp-"+Date.now()}});
-    const {error}=await tmp.auth.signUp({email,password,options:{data:{full_name:name}}});
+    const {error}=await tmp.auth.signUp({email,password,options:{data:{full_name:name,phone,department}}});
     if(error){
       if(!/already/i.test(error.message)) await sb.from("allowed_users").delete().eq("email",email);
       throw new Error(friendlyAuth(error.message));
@@ -409,12 +510,15 @@ const api = DEMO ? demoApi : liveApi;
    State
    ===================================================================== */
 const S = {
-  user:null, tasks:[], view:"checklist",
+  user:null, tasks:[], view:"issues",
   freq:"Daily", filter:{dept:ALL,date:todayStr()}, lastToday:todayStr(),
   drafts:{},          // unsaved answers, key = date|freq|dept
   current:null        // submission shown on checklist (if locked)
 };
-const isAdmin = () => S.user && S.user.role==="admin";
+const isAdmin = () => !!S.user && S.user.role==="admin";
+const isStaff = () => !!S.user && (S.user.role==="admin" || S.user.role==="manager");
+const hasChecklist = () => !!S.user && (S.user.role==="admin" || !!S.user.checklist_access);
+const ROLE_PILL = {admin:"ADMIN", manager:"MANAGER", employee:"EMPLOYEE"};
 
 /* =====================================================================
    Boot / auth
@@ -451,7 +555,7 @@ $("#setupForm").addEventListener("submit", async e=>{
 });
 function showLogin(msg){
   $("#appView").classList.add("hidden"); $("#loginView").classList.remove("hidden");
-  $("#setupForm").classList.add("hidden"); $("#loginForm").classList.remove("hidden");
+  $("#setupForm").classList.add("hidden"); $("#regForm").classList.add("hidden"); $("#loginForm").classList.remove("hidden");
   $("#liMsg").textContent = msg||"";
 }
 $("#loginForm").addEventListener("submit", async e=>{
@@ -463,7 +567,22 @@ $("#loginForm").addEventListener("submit", async e=>{
   }catch(err){ $("#liMsg").textContent=err.message; }
   b.disabled=false;
 });
-$("#logoutLink").addEventListener("click", async ()=>{ await api.signOut(); S.user=null; S.drafts={}; showLogin(); });
+$("#toReg").onclick=()=>{ $("#loginForm").classList.add("hidden"); $("#regForm").classList.remove("hidden"); $("#rgMsg").textContent=""; $("#rgName").focus(); };
+$("#toLogin").onclick=()=>showLogin();
+$("#regForm").addEventListener("submit", async e=>{
+  e.preventDefault(); const b=$("#rgBtn"), msg=$("#rgMsg"); msg.textContent="";
+  const name=$("#rgName").value.trim(), phone=$("#rgPhone").value.trim(), department=$("#rgDept").value.trim(), p1=$("#rgPass").value, p2=$("#rgPass2").value;
+  const bad=[]; const nm=checkName(name);
+  if(nm) bad.push("rgName"); if((phone.match(/\d/g)||[]).length<10) bad.push("rgPhone"); if(!department) bad.push("rgDept");
+  if(p1.length<6) bad.push("rgPass"); if(p1!==p2) bad.push("rgPass2");
+  ["rgName","rgPhone","rgDept","rgPass","rgPass2"].forEach(id=>$("#"+id).closest(".field").classList.toggle("bad",bad.includes(id)));
+  if(bad.length){ msg.textContent = nm || (bad.includes("rgPhone")?"Enter a valid phone number (at least 10 digits).": bad.includes("rgPass")?"Password must be at least 6 characters.": bad.includes("rgPass2")?"The two passwords don't match.":"Please fill the fields marked in red."); return; }
+  b.disabled=true;
+  try{ await api.register({name,phone,department,password:p1}); S.user=await api.currentUser(); $("#regForm").reset(); enterApp(); toast("Welcome, "+S.user.name+"!"); }
+  catch(err){ msg.textContent=err.message; }
+  b.disabled=false;
+});
+$("#logoutLink").addEventListener("click", async ()=>{ $("#modalRoot").innerHTML=""; MT.dirty=false; await api.signOut(); S.user=null; S.drafts={}; showLogin(); });
 $("#pwLink").addEventListener("click", ()=>{
   const m=openModal('<h3>Change password</h3><div class="body"><div class="field"><label>New password (min 6 characters)</label><input type="password" id="np1"></div>'+
     '<div class="field"><label>Repeat new password</label><input type="password" id="np2"></div><p class="msg err" id="npMsg"></p></div>'+
@@ -479,29 +598,26 @@ $("#pwLink").addEventListener("click", ()=>{
 
 async function enterApp(){
   $("#loginView").classList.add("hidden"); $("#appView").classList.remove("hidden");
-  $("#whoName").textContent=S.user.name; $("#whoEmail").textContent="ID: "+loginId(S.user.email);
-  $("#whoRole").textContent=isAdmin()?"ADMIN":"ZONE LEADER";
-  $$(".admin-only").forEach(e=>e.classList.toggle("hidden",!isAdmin()));
-  S.filter={dept:ALL,date:todayStr()}; S.lastToday=todayStr(); S.freq="Daily"; S.view="checklist";
-  await reloadTasks();
-  go("checklist");
+  $("#whoName").textContent=S.user.name; $("#whoEmail").textContent="Signs in as: "+loginName(S.user.email);
+  $("#whoRole").textContent=(ROLE_PILL[S.user.role]||"EMPLOYEE")+(hasChecklist()&&!isAdmin()?" · CHECKLIST":"");
+  $$(".chk-only").forEach(e=>e.classList.toggle("hidden",!hasChecklist()));
+  $$(".staff-only").forEach(e=>e.classList.toggle("hidden",!isStaff()));
+  S.filter={dept:ALL,date:todayStr()}; S.lastToday=todayStr(); S.freq="Daily"; S.view="";
+  if(hasChecklist()||isStaff()) await reloadTasks(); else S.tasks=[];
+  go(hasChecklist() ? "checklist" : "issues");
 }
 async function reloadTasks(){ try{ S.tasks = await api.listTasks(); }catch(e){ S.tasks=[]; toast("Could not load tasks: "+e.message); } }
 
 $("#nav").addEventListener("click", e=>{ const v=e.target.dataset && e.target.dataset.view; if(v) go(v); });
 async function go(view){
-  if(view!=="checklist" && !isAdmin()) view="checklist";
-  if(S.view==="tasks" && view!=="tasks" && MT.dirty){
-    if(!(await confirmBox("You have unsaved task changes. Leave without saving?","Leave",true))) return;
-    MT.dirty=false;
-  }
+  if(view==="checklist" && !hasChecklist()) view="issues";
+  if(view==="master" && !isStaff()) view="issues";
   S.view=view;
   $$("#nav a").forEach(a=>a.classList.toggle("on",a.dataset.view===view));
-  ["checklist","records","tasks","users"].forEach(v=>$("#view-"+v).classList.toggle("hidden",v!==view));
+  ["issues","checklist","master"].forEach(v=>$("#view-"+v).classList.toggle("hidden",v!==view));
+  if(view==="issues") renderIssues();
   if(view==="checklist") renderChecklist();
-  if(view==="records") renderRecords();
-  if(view==="tasks") renderTasks();
-  if(view==="users") renderUsers();
+  if(view==="master") renderMaster();
 }
 
 /* New day -> blank form automatically (local clock) */
@@ -533,7 +649,7 @@ function effDept(){ return isWeekly(S.freq) ? ALL : S.filter.dept; }
 function draftKey(){ return S.filter.date+"|"+S.freq+"|"+effDept(); }
 function thead(weekly, deptReq){
   return '<thead><tr><th>Task ID</th><th>Description</th>'+(weekly?'':'<th>Responsible Department'+(deptReq?' <span class="req">*</span>':'')+'</th>')+
-    '<th>Frequency</th><th>Status'+(deptReq?' <span class="req">*</span>':'')+'</th><th>Remarks</th></tr></thead>';
+    '<th>Status'+(deptReq?' <span class="req">*</span>':'')+'</th><th>Remarks</th></tr></thead>';
 }
 
 async function renderChecklist(){
@@ -555,9 +671,9 @@ async function renderChecklist(){
   if(sub){
     const items=sub.items||[];
     card.innerHTML='<div class="lock-banner">&#128274; Submitted on '+esc(fmtDT(sub.created_at))+' for <b>'+esc(fmtDate(sub.sub_date))+'</b>'+(weekly?'':' ('+esc(sub.department)+')')+'. '+
-      'It is locked. '+(isAdmin()?'Edit it from Records.':'Ask the admin if something needs to change.')+'</div>'+
+      'It is locked. '+(isAdmin()?'Edit it from Master → Manage Checklist.':'Ask the admin if something needs to change.')+'</div>'+
       '<div class="tbl-wrap" style="margin-top:10px"><table>'+thead(weekly,false)+'<tbody>'+
-      items.map(it=>'<tr><td class="id">'+esc(it.task_no)+'</td><td>'+esc(it.description)+'</td>'+(weekly?'':'<td class="dept">'+esc(it.department)+'</td>')+'<td class="freq">'+esc(it.frequency||sub.frequency)+'</td>'+
+      items.map(it=>'<tr><td class="id">'+esc(it.task_no)+'</td><td>'+esc(it.description)+'</td>'+(weekly?'':'<td class="dept">'+esc(it.department)+'</td>')+''+
         '<td class="status"><span class="st '+esc(it.status)+'">'+esc(it.status)+'</span></td><td class="remarks">'+esc(it.remarks)+'</td></tr>').join("")+
       '</tbody></table></div>';
     return;
@@ -565,16 +681,16 @@ async function renderChecklist(){
 
   const rows=S.tasks.filter(t=>t.active&&t.frequency===S.freq&&(dept===ALL||(t.department||NA_DEPT)===dept))
                     .sort((a,b)=>a.task_no-b.task_no);
-  if(!rows.length){ card.innerHTML='<div class="empty">No '+esc(S.freq.toLowerCase())+' tasks'+(dept!==ALL?' for '+esc(dept):'')+'.'+(isAdmin()?' Add some in Manage Tasks.':'')+'</div>'; return; }
+  if(!rows.length){ card.innerHTML='<div class="empty">No '+esc(S.freq.toLowerCase())+' tasks'+(dept!==ALL?' for '+esc(dept):'')+'.'+(isAdmin()?' Add some in Master → Manage Checklist → Checklist tasks.':'')+'</div>'; return; }
   const key=draftKey(); const d=S.drafts[key]||(S.drafts[key]={});
   const choices=deptChoices();
-  // Daily rows start with the task's own department pre-selected
-  if(!weekly) rows.forEach(t=>{ d[t.id]=d[t.id]||{}; if(d[t.id].dept===undefined) d[t.id].dept=(t.department&&t.department!==NA_DEPT)?t.department:""; });
+  // Daily rows start with "Select…": the person filling must choose the department.
+  if(!weekly) rows.forEach(t=>{ d[t.id]=d[t.id]||{}; if(d[t.id].dept===undefined) d[t.id].dept=""; });
   const deptSel=(t,a)=>{ const opts=choices.slice(); if(a.dept&&!opts.includes(a.dept)) opts.push(a.dept);
     return '<select class="dpSel" aria-label="Responsible department for task '+esc(t.task_no)+'"><option value="">Select…</option>'+opts.map(o=>'<option'+(a.dept===o?' selected':'')+'>'+esc(o)+'</option>').join("")+'</select>'; };
   card.innerHTML='<div class="tbl-wrap"><table>'+thead(weekly,true)+'<tbody>'+
     rows.map(t=>{ const a=d[t.id]||{}; return '<tr data-id="'+t.id+'"><td class="id">'+esc(t.task_no)+'</td><td>'+esc(t.description)+'</td>'+
-      (weekly?'':'<td class="dept">'+deptSel(t,a)+'</td>')+'<td class="freq">'+esc(t.frequency)+'</td>'+
+      (weekly?'':'<td class="dept">'+deptSel(t,a)+'</td>')+
       '<td class="status"><select class="stSel '+esc(a.status||"")+'" aria-label="Status for task '+esc(t.task_no)+'"><option value="">Select…</option>'+["Yes","No","NA"].map(o=>'<option'+(a.status===o?' selected':'')+'>'+o+'</option>').join("")+'</select></td>'+
       '<td class="remarks"><input type="text" class="rmIn" placeholder="Optional" value="'+esc(a.remarks||"")+'"></td></tr>'; }).join("")+
     '</tbody></table></div>'+
@@ -627,9 +743,8 @@ document.addEventListener("click", e=>{ const p=$(".popup"); if(p && !e.target.c
    RECORDS (admin)
    ===================================================================== */
 const R = { from:addDays(todayStr(),-30), to:todayStr(), freq:"All", q:"", list:[] };
-async function renderRecords(){
-  const box=$("#view-records");
-  box.innerHTML='<div class="page-head"><h2>Records</h2><button class="btn" id="rCsv">&#11015; Download CSV</button></div>'+
+async function renderRecords(box){
+  box.innerHTML='<div class="page-head"><h2 style="font-size:17px">Submitted checklists</h2><button class="btn" id="rCsv">&#11015; Download CSV</button></div>'+
     '<div class="card"><div class="toolbar">'+
     '<input type="text" id="rQ" class="grow" placeholder="Search name, department, task, remarks…" value="'+esc(R.q)+'" style="max-width:320px">'+
     '<label class="help">From <input type="date" id="rFrom" value="'+esc(R.from)+'" style="width:auto"></label>'+
@@ -660,11 +775,12 @@ function drawRecords(){
   b.innerHTML='<div class="tbl-wrap"><table><thead><tr><th>Date</th><th>Frequency</th><th>Department</th><th>Filled by</th><th>Yes / No / NA</th><th>Submitted</th><th></th></tr></thead><tbody>'+
     list.map(s=>{ const c=counts(s.items); return '<tr><td>'+esc(fmtDate(s.sub_date))+'</td><td>'+esc(s.frequency)+'</td><td>'+(isWeekly(s.frequency)?'—':esc(s.department))+'</td><td>'+esc(s.filled_by_name)+'</td>'+
       '<td class="counts"><span class="st Yes">'+c.Yes+'</span><span class="st No">'+c.No+'</span><span class="st NA">'+c.NA+'</span></td><td>'+esc(fmtDT(s.created_at))+'</td>'+
-      '<td><button class="btn small ghost" data-open="'+esc(s.id)+'">Open / Edit</button></td></tr>'; }).join("")+
+      '<td><button class="btn small ghost" data-open="'+esc(s.id)+'">'+(isAdmin()?'Open / Edit':'View')+'</button></td></tr>'; }).join("")+
     '</tbody></table></div><div class="foot"><span class="msg help">'+list.length+' record(s)</span></div>';
   b.onclick=e=>{ const id=e.target.dataset && e.target.dataset.open; if(id) openRecord(R.list.find(s=>String(s.id)===id)); };
 }
 function openRecord(s){
+  if(!isAdmin()) return viewRecord(s);
   const items=JSON.parse(JSON.stringify(s.items||[]));
   const weekly=isWeekly(s.frequency);
   const deptOpts=[ALL,...Array.from(new Set([...deptsFor("Daily"),s.department])).filter(d=>d!==ALL).sort(deptSort)];
@@ -694,6 +810,16 @@ function openRecord(s){
     try{ await api.deleteSubmission(s.id); m.close(); toast("Record deleted"); loadRecords(); }catch(e){ $("#eMsg",m.el).textContent=e.message; }
   };
 }
+function viewRecord(s){
+  const weekly=isWeekly(s.frequency), items=s.items||[];
+  const m=openModal('<h3>Checklist: '+esc(fmtDate(s.sub_date))+' · '+esc(s.frequency)+'</h3><div class="body">'+
+    '<p class="help" style="margin-top:0">Filled by <b>'+esc(s.filled_by_name)+'</b>'+(weekly?'':' · '+esc(s.department))+' · submitted '+esc(fmtDT(s.created_at))+'</p>'+
+    '<div class="tbl-wrap"><table><thead><tr><th>Task ID</th><th>Description</th>'+(weekly?'':'<th>Responsible Department</th>')+'<th>Status</th><th>Remarks</th></tr></thead><tbody>'+
+    items.map(it=>'<tr><td class="id">'+esc(it.task_no)+'</td><td>'+esc(it.description)+'</td>'+(weekly?'':'<td class="dept">'+esc(it.department)+'</td>')+
+      '<td class="status"><span class="st '+esc(it.status)+'">'+esc(it.status)+'</span></td><td class="remarks">'+esc(it.remarks)+'</td></tr>').join("")+'</tbody></table></div></div>'+
+    '<div class="actions"><button class="btn" data-x>Close</button></div>', true);
+  $("[data-x]",m.el).onclick=m.close;
+}
 function downloadCsv(){
   const list=filteredRecords();
   if(!list.length){ toast("Nothing to download for these filters"); return; }
@@ -716,16 +842,17 @@ function allDeptNames(){ return Array.from(new Set(MT.rows.map(r=>r.department||
 function nextNo(freq){ return MT.rows.filter(r=>r.frequency===freq).reduce((m,r)=>Math.max(m,+r.task_no||0),0)+1; }
 function markDirty(){ MT.dirty=true; const s=$("#mtState"); if(s){ s.className="msg err"; s.textContent="Unsaved changes"; } }
 
-async function renderTasks(){
+async function renderTasks(box){
+  if(box) MT.box=box;
   await reloadTasks();
   MT.rows=S.tasks.map(t=>({...t,_k:"t"+t.id})); MT.deleted=[]; MT.dirty=false;
   drawTasks();
 }
 function drawTasks(){
-  const box=$("#view-tasks");
+  const box=MT.box;
   const rows=MT.rows.filter(r=>r.frequency===MT.freq).sort((a,b)=>(+a.task_no||0)-(+b.task_no||0));
   const wk=isWeekly(MT.freq);
-  box.innerHTML='<div class="page-head"><h2>Manage Tasks</h2>'+
+  box.innerHTML='<div class="page-head"><h2 style="font-size:17px">Checklist tasks</h2>'+
     '<div class="seg" id="mtSeg">'+FREQS.map(f=>'<button data-f="'+f+'" class="'+(MT.freq===f?'on':'')+'">'+f+' ('+MT.rows.filter(r=>r.frequency===f).length+')</button>').join("")+'</div></div>'+
     '<datalist id="deptList">'+allDeptNames().map(d=>'<option value="'+esc(d)+'">').join("")+'</datalist>'+
     '<div class="card"><div class="toolbar">'+
@@ -749,7 +876,7 @@ function drawTasks(){
 
   $("#mtSeg").onclick=e=>{ const f=e.target.closest("button")&&e.target.closest("button").dataset.f; if(f){ MT.freq=f; drawTasks(); } };
   const find=tr=>MT.rows.find(r=>r._k===tr.dataset.k);
-  const card=$("#view-tasks .card");
+  const card=$(".card",box);
   card.addEventListener("input",e=>{
     const tr=e.target.closest("tr[data-k]"); if(!tr) return; const r=find(tr);
     if(e.target.classList.contains("mtNo")){ r.task_no=e.target.value===""?"":parseInt(e.target.value,10); markDirty(); }
@@ -842,50 +969,296 @@ function openBulk(){
 }
 
 /* =====================================================================
-   USERS (admin)
+   Shared: CSV download, image helpers, big pop-up
    ===================================================================== */
-async function renderUsers(){
-  const box=$("#view-users");
-  box.innerHTML='<div class="page-head"><h2>Users</h2></div>'+
-    '<div class="card" style="margin-bottom:16px"><div class="toolbar"><b>Add a user</b></div>'+
-    '<form id="uAddForm" style="padding:14px"><div class="ugrid">'+
-      '<div class="field"><label>Full name</label><input type="text" id="uaName" required placeholder="e.g. Ramesh Kumar"></div>'+
-      '<div class="field"><label>Login ID</label><input type="text" id="uaEmail" required placeholder="e.g. ramesh" autocapitalize="none" spellcheck="false"></div>'+
-      '<div class="field"><label>Password (min 6)</label><input type="text" id="uaPass" required autocomplete="off"></div>'+
-      '<div class="field"><label>Role</label><select id="uaRole"><option value="user">Zone leader (fill only)</option><option value="admin">Admin (full rights)</option></select></div>'+
-      '<div class="field"><label>&nbsp;</label><button class="btn" id="uaBtn" type="submit">+ Add user</button></div>'+
-    '</div><p class="help" style="margin:0">Give the person the website link, their login ID and this password. They can change the password after signing in.</p>'+
-    '<p class="msg" id="uaMsg" style="margin:6px 0 0"></p></form></div>'+
-    '<div class="card"><div id="uBody"><div class="empty">Loading…</div></div></div>';
+function saveCsv(filename, head, rows){
+  const q=v=>'"'+String(v??"").replace(/"/g,'""')+'"';
+  const lines=[head.map(q).join(",")].concat(rows.map(r=>r.map(q).join(",")));
+  const blob=new Blob(["﻿"+lines.join("\r\n")],{type:"text/csv;charset=utf-8"});
+  const a=document.createElement("a"); a.href=URL.createObjectURL(blob); a.download=filename;
+  document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(a.href),2000);
+}
+/* Shrinks a photo so uploads are quick and storage lasts (about 100-300 KB). */
+function compressImage(file, max, quality){
+  return new Promise((res,rej)=>{
+    const url=URL.createObjectURL(file); const img=new Image();
+    img.onload=()=>{ let w=img.naturalWidth, h=img.naturalHeight; const k=Math.min(1, max/Math.max(w,h)); w=Math.round(w*k); h=Math.round(h*k);
+      const c=document.createElement("canvas"); c.width=w; c.height=h; const g=c.getContext("2d"); g.fillStyle="#fff"; g.fillRect(0,0,w,h); g.drawImage(img,0,0,w,h);
+      URL.revokeObjectURL(url); c.toBlob(b=>b?res(b):rej(new Error("Could not read this image.")),"image/jpeg",quality); };
+    img.onerror=()=>{ URL.revokeObjectURL(url); rej(new Error("This file is not a picture we can read. Use a JPG or PNG photo.")); };
+    img.src=url;
+  });
+}
+function blobToDataUrl(b){ return new Promise(r=>{ const fr=new FileReader(); fr.onload=()=>r(fr.result); fr.readAsDataURL(b); }); }
+async function showImage(path, title){
+  const m=openModal('<h3>'+esc(title||"Photo")+'</h3><div class="body" style="text-align:center"><p class="help">Loading…</p></div><div class="actions"><button class="btn" data-x>Close</button></div>', true);
+  $("[data-x]",m.el).onclick=m.close;
+  try{ const u=await api.issueImageUrl(path); $(".body",m.el).innerHTML='<img src="'+esc(u)+'" alt="Photo of the problem" style="max-width:100%;max-height:70vh;border-radius:8px">'; }
+  catch(e){ $(".body",m.el).innerHTML='<p class="msg err">Could not open the photo: '+esc(e.message)+'</p>'; }
+}
+/* Full-screen pop-up used by the Master boxes. tabs = [{key,label,render(box)}] */
+function openBig(title, tabs){
+  const bg=document.createElement("div"); bg.className="modal-bg";
+  bg.innerHTML='<div class="modal full"><div class="mhead"><h3>'+esc(title)+'</h3>'+
+    (tabs.length>1?'<div class="seg" data-tabs>'+tabs.map((t,i)=>'<button data-k="'+t.key+'" class="'+(i?'':'on')+'">'+esc(t.label)+'</button>').join("")+'</div>':'')+
+    '<button class="btn ghost small" data-close>&#10005; Close</button></div><div class="body big-body"></div></div>';
+  $("#modalRoot").appendChild(bg);
+  const body=$(".big-body",bg); let cur=tabs[0];
+  const leaveOk=async ()=>{ if(cur.key==="tasks" && MT.dirty){ if(!(await confirmBox("You have unsaved task changes. Leave without saving?","Leave",true))) return false; MT.dirty=false; } return true; };
+  const show=t=>{ cur=t; body.innerHTML=""; $$("[data-tabs] button",bg).forEach(b=>b.classList.toggle("on",b.dataset.k===t.key)); t.render(body); };
+  $("[data-close]",bg).onclick=async ()=>{ if(await leaveOk()){ bg.remove(); if(S.view==="master") renderMaster(); } };
+  const seg=$("[data-tabs]",bg); if(seg) seg.onclick=async e=>{ const k=e.target.dataset.k; if(!k||k===cur.key) return; if(await leaveOk()) show(tabs.find(t=>t.key===k)); };
+  show(cur);
+}
 
+/* =====================================================================
+   ADMIN & CIVIL ISSUES (everyone)
+   ===================================================================== */
+const URGENCY=["High","Medium","Low"];
+const ISTATUS=["Pending","In Progress","On Hold","Completed"];
+const cls = s => String(s||"").replace(/\s+/g,"-");
+async function renderIssues(){
+  const box=$("#view-issues"); const u=S.user;
+  box.innerHTML='<div class="page-head"><h2>Admin &amp; Civil Issues</h2></div>'+
+    '<div class="card" style="margin-bottom:16px"><div class="toolbar"><b>Raise an issue</b><span class="help">Fields marked <span class="req">*</span> are required</span></div>'+
+    '<form id="isForm" style="padding:14px" novalidate><div class="igrid">'+
+      '<div class="field"><label for="isName">Employee Name <span class="req">*</span></label><input type="text" id="isName" value="'+esc(u.name)+'"></div>'+
+      '<div class="field"><label for="isPhone">Employee Phone No. <span class="req">*</span></label><input type="tel" id="isPhone" inputmode="tel" value="'+esc(u.phone||"")+'" placeholder="10-digit mobile"></div>'+
+      '<div class="field"><label for="isDept">Department <span class="req">*</span></label><input type="text" id="isDept" list="isDeptList" value="'+esc(u.department||"")+'" placeholder="e.g. Production"><datalist id="isDeptList"></datalist></div>'+
+      '<div class="field"><label for="isUrg">Work Urgency <span class="req">*</span></label><select id="isUrg"><option value="">Select…</option>'+URGENCY.map(x=>'<option>'+x+'</option>').join("")+'</select></div>'+
+    '</div>'+
+    '<div class="field"><label for="isProb">Any Problem <span class="req">*</span></label><textarea id="isProb" rows="3" placeholder="Describe the problem and where it is"></textarea></div>'+
+    '<div class="field"><label for="isImg">Any Image of the Problem (optional)</label><input type="file" id="isImg" accept="image/*"><div id="isPrev" class="prev"></div></div>'+
+    '<div class="foot" style="padding:4px 0 0"><span class="msg" id="isMsg"></span><button class="btn" type="submit" id="isBtn">Submit issue</button></div>'+
+    '</form></div>'+
+    '<div class="card"><div class="toolbar"><b>My issues</b><span class="grow"></span><button class="btn ghost small" id="isRefresh">Refresh</button></div><div id="myIssues"><div class="empty">Loading…</div></div></div>';
+
+  let blob=null;
+  $("#isImg").onchange=async e=>{
+    const f=e.target.files[0]; blob=null; $("#isPrev").innerHTML="";
+    if(!f) return;
+    try{ blob=await compressImage(f, DEMO?800:1280, DEMO?0.6:0.72); const url=URL.createObjectURL(blob);
+      $("#isPrev").innerHTML='<img src="'+url+'" alt="Selected photo"><button type="button" class="btn ghost small" id="isImgX">Remove photo</button>';
+      $("#isImgX").onclick=()=>{ blob=null; $("#isImg").value=""; $("#isPrev").innerHTML=""; };
+    }catch(err){ $("#isImg").value=""; toast(err.message); }
+  };
+  $("#isRefresh").onclick=loadMyIssues;
+  $("#isForm").addEventListener("submit", async e=>{
+    e.preventDefault(); const msg=$("#isMsg");
+    const v={ employee_name:$("#isName").value.trim(), phone:$("#isPhone").value.trim(), department:$("#isDept").value.trim(),
+              urgency:$("#isUrg").value, problem:$("#isProb").value.trim() };
+    const bad=[];
+    if(!v.employee_name) bad.push("isName");
+    if((v.phone.match(/\d/g)||[]).length<10) bad.push("isPhone");
+    if(!v.department) bad.push("isDept");
+    if(!v.urgency) bad.push("isUrg");
+    if(!v.problem) bad.push("isProb");
+    ["isName","isPhone","isDept","isUrg","isProb"].forEach(id=>$("#"+id).closest(".field").classList.toggle("bad",bad.includes(id)));
+    if(bad.length){ msg.className="msg err"; msg.textContent=bad.includes("isPhone")&&bad.length===1?"Enter a valid phone number (at least 10 digits).":"Please fill the fields marked in red."; $("#"+bad[0]).focus(); return; }
+    const b=$("#isBtn"); b.disabled=true; msg.className="msg"; msg.textContent=blob?"Uploading photo…":"Saving…";
+    try{
+      await api.createIssue(v, blob);
+      msg.className="msg ok"; msg.textContent="Issue submitted. The Admin & Civil team will update its status.";
+      $("#isProb").value=""; $("#isUrg").value=""; $("#isImg").value=""; $("#isPrev").innerHTML=""; blob=null;
+      toast("Issue submitted"); loadMyIssues();
+    }catch(err){ msg.className="msg err"; msg.textContent="Could not submit: "+err.message; }
+    b.disabled=false;
+  });
+  loadMyIssues();
+}
+async function loadMyIssues(){
+  const box=$("#myIssues"); if(!box) return;
+  let list=[]; try{ list=await api.listIssues(true); }catch(e){ box.innerHTML='<div class="empty msg err">Could not load: '+esc(e.message)+'</div>'; return; }
+  const dl=$("#isDeptList"); if(dl){ const ds=new Set(list.map(i=>i.department).concat(S.user.department?[S.user.department]:[]).filter(Boolean)); dl.innerHTML=Array.from(ds).map(d=>'<option value="'+esc(d)+'">').join(""); }
+  if(!list.length){ box.innerHTML='<div class="empty">You have not raised any issues yet.</div>'; return; }
+  box.innerHTML='<div class="tbl-wrap"><table><thead><tr><th>No.</th><th>Raised on</th><th>Any Problem</th><th>Work Urgency</th><th>Work Status</th><th>Expected Date to Complete</th><th>Actual Date of Work complete</th><th>Remarks</th><th>Image</th></tr></thead><tbody>'+
+    list.map(i=>'<tr><td class="id">'+esc(i.id)+'</td><td class="nowrap">'+esc(fmtDT(i.created_at))+'</td><td class="prob">'+esc(i.problem)+'</td>'+
+      '<td><span class="pill u-'+cls(i.urgency)+'">'+esc(i.urgency)+'</span></td><td><span class="pill s-'+cls(i.status)+'">'+esc(i.status)+'</span></td>'+
+      '<td class="nowrap">'+esc(fmtDate(i.expected_date))+'</td><td class="nowrap">'+esc(fmtDate(i.actual_date))+'</td><td>'+esc(i.remarks)+'</td>'+
+      '<td>'+(i.image_path?'<button class="btn small ghost" data-img="'+esc(i.image_path)+'">View</button>':'—')+'</td></tr>').join("")+
+    '</tbody></table></div>';
+  box.onclick=e=>{ const p=e.target.dataset && e.target.dataset.img; if(p) showImage(p,"Photo of the problem"); };
+}
+
+/* =====================================================================
+   MASTER (admin + managers)
+   ===================================================================== */
+const ICONS={
+  checklist:'<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 3v2h6V3M8.5 11l2 2 4-4M8.5 17h7"/></svg>',
+  issues:'<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.4-.6-.6-2.4z"/></svg>',
+  users:'<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.5 3.4-5.5 6.5-5.5s5.7 2 6.5 5.5M16 4.5a3.5 3.5 0 0 1 0 7M18.5 14.8c1.6.8 2.7 2.6 3 5.2"/></svg>'
+};
+async function renderMaster(){
+  const box=$("#view-master");
+  box.innerHTML='<div class="page-head"><h2>Master</h2></div><div class="master-grid">'+
+    '<button class="mcard" data-m="checklist"><span class="mi">'+ICONS.checklist+'</span><b>Manage Checklist</b><span class="help">'+(isAdmin()?'See every submitted checklist, edit records and the checklist tasks.':'See every submitted checklist.')+'</span><span class="mcount" id="mcC"></span></button>'+
+    '<button class="mcard" data-m="issues"><span class="mi">'+ICONS.issues+'</span><b>Manage Issues</b><span class="help">See every Admin &amp; Civil issue and update TAT, dates, status and remarks.</span><span class="mcount" id="mcI"></span></button>'+
+    (isAdmin()?'<button class="mcard" data-m="users"><span class="mi">'+ICONS.users+'</span><b>Manage Users</b><span class="help">Add people, set Admin / Manager / Employee, give Checklist access, reset passwords.</span><span class="mcount" id="mcU"></span></button>':'')+
+    '</div>';
+  box.querySelector(".master-grid").onclick=e=>{ const c=e.target.closest(".mcard"); if(!c) return; openMaster(c.dataset.m); };
+  try{ const l=await api.listIssues(false); const open=l.filter(i=>i.status!=="Completed").length; $("#mcI").textContent=l.length+" issue(s) · "+open+" open"; }catch(e){}
+  try{ const s=await api.listSubmissions(todayStr(),todayStr()); $("#mcC").textContent=s.length+" checklist(s) submitted today"; }catch(e){}
+  if(isAdmin()) try{ const p=await api.listProfiles(); $("#mcU").textContent=p.length+" user(s) · "+p.filter(x=>x.role==="admin"||x.checklist_access).length+" with checklist"; }catch(e){}
+}
+function openMaster(which){
+  if(which==="checklist") openBig("Manage Checklist", [{key:"records",label:"Submitted checklists",render:renderRecords}].concat(isAdmin()?[{key:"tasks",label:"Checklist tasks",render:renderTasks}]:[]));
+  if(which==="issues") openBig("Manage Issues", [{key:"issues",label:"Issues",render:renderManageIssues}]);
+  if(which==="users" && isAdmin()) openBig("Manage Users", [{key:"users",label:"Users",render:renderUsers}]);
+}
+
+/* ----- Manage Issues ----- */
+const MI = { q:"", status:"All", urg:"All", from:"", to:"", list:[] };
+function renderManageIssues(box){
+  box.innerHTML='<div class="toolbar wrapbar">'+
+    '<input type="text" id="miQ" placeholder="Search name, phone, department, problem…" value="'+esc(MI.q)+'" style="max-width:300px">'+
+    '<select id="miS" style="width:auto"><option>All</option>'+ISTATUS.map(s=>'<option'+(MI.status===s?' selected':'')+'>'+s+'</option>').join("")+'</select>'+
+    '<select id="miU" style="width:auto"><option value="All">All urgency</option>'+URGENCY.map(s=>'<option'+(MI.urg===s?' selected':'')+'>'+s+'</option>').join("")+'</select>'+
+    '<label class="help">From <input type="date" id="miF" value="'+esc(MI.from)+'" style="width:auto"></label>'+
+    '<label class="help">To <input type="date" id="miT" value="'+esc(MI.to)+'" style="width:auto"></label>'+
+    '<span class="grow"></span><button class="btn" id="miCsv">&#11015; Download CSV</button></div>'+
+    '<div class="chips" id="miChips"></div><div id="miBody"><div class="empty">Loading…</div></div>';
+  $("#miQ").oninput=e=>{ MI.q=e.target.value; drawIssues(); };
+  $("#miS").onchange=e=>{ MI.status=e.target.value; drawIssues(); };
+  $("#miU").onchange=e=>{ MI.urg=e.target.value; drawIssues(); };
+  $("#miF").onchange=e=>{ MI.from=e.target.value; drawIssues(); };
+  $("#miT").onchange=e=>{ MI.to=e.target.value; drawIssues(); };
+  $("#miCsv").onclick=()=>{ const l=filteredIssues(); if(!l.length) return toast("Nothing to download for these filters");
+    saveCsv("admin-civil-issues_"+todayStr()+".csv",
+      ["Issue No.","Timestamp","Employee Name","Employee Phone No.","Department","Any Problem","Image attached","Work Urgency","TAT (Admin)","TAT (Civil)","Expected Date to Complete","Actual Date of Work complete","Work Status","Remarks","Last updated by","Last updated at"],
+      l.map(i=>[i.id,fmtDT(i.created_at),i.employee_name,i.phone,i.department,i.problem,i.image_path?"Yes":"No",i.urgency,i.tat_admin,i.tat_civil,i.expected_date,i.actual_date,i.status,i.remarks,i.updated_by_name,fmtDT(i.updated_at)])); };
+  loadIssuesAll();
+}
+async function loadIssuesAll(){
+  try{ MI.list=await api.listIssues(false); drawIssues(); }
+  catch(e){ const b=$("#miBody"); if(b) b.innerHTML='<div class="empty msg err">Could not load: '+esc(e.message)+'</div>'; }
+}
+function filteredIssues(){
+  const q=MI.q.trim().toLowerCase();
+  return MI.list.filter(i=>{ const d=(i.created_at||"").slice(0,10);
+    return (MI.status==="All"||i.status===MI.status)&&(MI.urg==="All"||i.urgency===MI.urg)&&(!MI.from||d>=MI.from)&&(!MI.to||d<=MI.to)&&
+      (!q||[i.id,i.employee_name,i.phone,i.department,i.problem,i.remarks,i.tat_admin,i.tat_civil].join(" ").toLowerCase().includes(q)); });
+}
+function drawIssues(){
+  const b=$("#miBody"); if(!b) return; const list=filteredIssues();
+  const c={}; ISTATUS.forEach(s=>c[s]=0); MI.list.forEach(i=>c[i.status]=(c[i.status]||0)+1);
+  $("#miChips").innerHTML='<span class="chip">Total <b>'+MI.list.length+'</b></span>'+ISTATUS.map(s=>'<span class="chip"><span class="pill s-'+cls(s)+'">'+s+'</span> <b>'+c[s]+'</b></span>').join("");
+  if(!list.length){ b.innerHTML='<div class="empty">No issues for these filters.</div>'; return; }
+  b.innerHTML='<div class="tbl-wrap"><table class="issues"><thead><tr><th></th><th>No.</th><th>Timestamp</th><th>Employee Name</th><th>Employee Phone No.</th><th>Department</th><th>Any Problem</th><th>Any Image of the Problem</th><th>Work Urgency</th><th>TAT (Admin)</th><th>TAT (Civil)</th><th>Expected Date to Complete</th><th>Actual Date of Work complete</th><th>Work Status</th><th>Remarks</th></tr></thead><tbody>'+
+    list.map(i=>'<tr><td><button class="btn small" data-edit="'+esc(i.id)+'">Update</button></td><td class="id">'+esc(i.id)+'</td><td class="nowrap">'+esc(fmtDT(i.created_at))+'</td><td>'+esc(i.employee_name)+'</td><td class="nowrap">'+esc(i.phone)+'</td><td>'+esc(i.department)+'</td>'+
+      '<td class="prob">'+esc(i.problem)+'</td><td>'+(i.image_path?'<button class="btn small ghost" data-img="'+esc(i.image_path)+'">View</button>':'—')+'</td>'+
+      '<td><span class="pill u-'+cls(i.urgency)+'">'+esc(i.urgency)+'</span></td><td>'+esc(i.tat_admin)+'</td><td>'+esc(i.tat_civil)+'</td>'+
+      '<td class="nowrap">'+esc(fmtDate(i.expected_date))+'</td><td class="nowrap">'+esc(fmtDate(i.actual_date))+'</td>'+
+      '<td><span class="pill s-'+cls(i.status)+'">'+esc(i.status)+'</span></td><td>'+esc(i.remarks)+'</td></tr>').join("")+
+    '</tbody></table></div><div class="foot"><span class="msg help">'+list.length+' issue(s) shown</span></div>';
+  b.onclick=e=>{ const d=e.target.dataset||{}; if(d.img) showImage(d.img,"Photo of the problem"); if(d.edit) openIssue(MI.list.find(x=>String(x.id)===d.edit)); };
+}
+function openIssue(i){
+  const adm=isAdmin();
+  const ro=(lbl,val)=>'<div class="field"><label>'+lbl+'</label><div class="rotext">'+esc(val||"—")+'</div></div>';
+  const m=openModal('<h3>Issue No. '+esc(i.id)+'</h3><div class="body">'+
+    (adm
+      ? '<div class="grid2"><div class="field"><label>Employee Name</label><input type="text" id="oName" value="'+esc(i.employee_name)+'"></div>'+
+        '<div class="field"><label>Employee Phone No.</label><input type="tel" id="oPhone" value="'+esc(i.phone)+'"></div>'+
+        '<div class="field"><label>Department</label><input type="text" id="oDept" value="'+esc(i.department)+'"></div>'+
+        '<div class="field"><label>Work Urgency</label><select id="oUrg">'+URGENCY.map(x=>'<option'+(i.urgency===x?' selected':'')+'>'+x+'</option>').join("")+'</select></div></div>'+
+        '<div class="field"><label>Any Problem</label><textarea id="oProb" rows="3">'+esc(i.problem)+'</textarea></div>'
+      : '<div class="grid2">'+ro("Employee Name",i.employee_name)+ro("Employee Phone No.",i.phone)+ro("Department",i.department)+ro("Work Urgency",i.urgency)+'</div>'+ro("Any Problem",i.problem))+
+    '<p class="help" style="margin:0 0 12px">Raised '+esc(fmtDT(i.created_at))+(i.image_path?' · <a href="#" data-img>View photo</a>':'')+'</p>'+
+    '<div class="sect">Admin &amp; Civil follow-up</div>'+
+    '<div class="grid2">'+
+      '<div class="field"><label>TAT (Admin)</label><input type="text" id="oTA" value="'+esc(i.tat_admin||"")+'" placeholder="e.g. 1 day"></div>'+
+      '<div class="field"><label>TAT (Civil)</label><input type="text" id="oTC" value="'+esc(i.tat_civil||"")+'" placeholder="e.g. 3 days"></div>'+
+      '<div class="field"><label>Expected Date to Complete</label><input type="date" id="oExp" value="'+esc(i.expected_date||"")+'"></div>'+
+      '<div class="field"><label>Actual Date of Work complete</label><input type="date" id="oAct" value="'+esc(i.actual_date||"")+'"></div>'+
+      '<div class="field"><label>Work Status</label><select id="oSt">'+ISTATUS.map(x=>'<option'+(i.status===x?' selected':'')+'>'+x+'</option>').join("")+'</select></div>'+
+    '</div>'+
+    '<div class="field"><label>Remarks</label><textarea id="oRm" rows="2">'+esc(i.remarks||"")+'</textarea></div>'+
+    (i.updated_at?'<p class="help">Last updated by '+esc(i.updated_by_name||"—")+' on '+esc(fmtDT(i.updated_at))+'</p>':'')+
+    '<p class="msg err" id="oMsg"></p></div>'+
+    '<div class="actions">'+(adm?'<button class="btn danger" id="oDel" style="margin-right:auto">Delete issue</button>':'')+'<button class="btn ghost" id="oC">Cancel</button><button class="btn" id="oS">Save</button></div>', true);
+  $("#oC",m.el).onclick=m.close;
+  const imgA=$("[data-img]",m.el); if(imgA) imgA.onclick=e=>{ e.preventDefault(); showImage(i.image_path,"Photo of the problem"); };
+  $("#oSt",m.el).onchange=e=>{ if(e.target.value==="Completed" && !$("#oAct",m.el).value) $("#oAct",m.el).value=todayStr(); };
+  $("#oS",m.el).onclick=async ()=>{
+    const p={ tat_admin:$("#oTA",m.el).value.trim()||null, tat_civil:$("#oTC",m.el).value.trim()||null,
+      expected_date:$("#oExp",m.el).value||null, actual_date:$("#oAct",m.el).value||null, status:$("#oSt",m.el).value, remarks:$("#oRm",m.el).value.trim()||null };
+    if(adm){ Object.assign(p,{employee_name:$("#oName",m.el).value.trim(), phone:$("#oPhone",m.el).value.trim(), department:$("#oDept",m.el).value.trim(), urgency:$("#oUrg",m.el).value, problem:$("#oProb",m.el).value.trim()});
+      if(!p.employee_name||!p.phone||!p.department||!p.problem) return $("#oMsg",m.el).textContent="Name, phone, department and problem can't be empty."; }
+    if(p.status==="Completed" && !p.actual_date) p.actual_date=todayStr();
+    try{ await api.updateIssue(i.id,p); m.close(); toast("Issue No. "+i.id+" updated"); loadIssuesAll(); }
+    catch(e){ $("#oMsg",m.el).textContent="Could not save: "+e.message; }
+  };
+  if(adm) $("#oDel",m.el).onclick=async ()=>{
+    if(!(await confirmBox("Delete issue No. "+i.id+" permanently, with its photo? This can't be undone.","Delete",true))) return;
+    try{ await api.deleteIssue(i); m.close(); toast("Issue deleted"); loadIssuesAll(); }catch(e){ $("#oMsg",m.el).textContent=e.message; }
+  };
+}
+
+/* =====================================================================
+   MANAGE USERS (admin)
+   ===================================================================== */
+const ROLE_LABEL={admin:"Admin (every right)",manager:"Manager (Admin & Civil)",employee:"Employee"};
+const ROLE_SHORT={admin:"Admin",manager:"Manager",employee:"Employee"};
+const UM={q:"",role:"All"};
+function renderUsers(box){
+  box.innerHTML='<div class="card" style="margin-bottom:16px"><div class="toolbar"><b>Add a person</b><span class="help">People can also register themselves from the sign-in page. They start as Employee without checklist.</span></div>'+
+    '<form id="uAddForm" style="padding:14px"><div class="ugrid">'+
+      '<div class="field"><label>Full name (used to sign in) <span class="req">*</span></label><input type="text" id="uaName" required placeholder="e.g. Ramesh Kumar"></div>'+
+      '<div class="field"><label>Phone No.</label><input type="tel" id="uaPhone" placeholder="10-digit mobile"></div>'+
+      '<div class="field"><label>Department</label><input type="text" id="uaDept" placeholder="e.g. Production"></div>'+
+      '<div class="field"><label>Password (min 6) <span class="req">*</span></label><input type="text" id="uaPass" required autocomplete="off"></div>'+
+      '<div class="field"><label>Role</label><select id="uaRole">'+Object.keys(ROLE_LABEL).reverse().map(r=>'<option value="'+r+'">'+ROLE_LABEL[r]+'</option>').join("")+'</select></div>'+
+      '<div class="field"><label>Checklist</label><label class="chk"><input type="checkbox" id="uaChk"> Give checklist access</label></div>'+
+    '</div><div class="foot" style="padding:4px 0 0"><span class="msg" id="uaMsg"></span><button class="btn" id="uaBtn" type="submit">+ Add person</button></div></form></div>'+
+    '<div class="card"><div class="toolbar"><input type="text" id="uQ" placeholder="Search name, phone, department…" value="'+esc(UM.q)+'" style="max-width:280px">'+
+    '<select id="uR" style="width:auto"><option value="All">All roles</option>'+Object.keys(ROLE_LABEL).map(r=>'<option value="'+r+'"'+(UM.role===r?' selected':'')+'>'+ROLE_LABEL[r]+'</option>').join("")+'</select>'+
+    '<span class="grow"></span><span class="help">Change a row, then press its Save.</span></div><div id="uBody"><div class="empty">Loading…</div></div></div>';
+  $("#uaRole").onchange=e=>{ if(e.target.value==="admin"){ $("#uaChk").checked=true; } };
+  $("#uQ").oninput=e=>{ UM.q=e.target.value; drawUsers(); };
+  $("#uR").onchange=e=>{ UM.role=e.target.value; drawUsers(); };
   $("#uAddForm").addEventListener("submit", async e=>{
     e.preventDefault(); const msg=$("#uaMsg"), b=$("#uaBtn");
-    const name=$("#uaName").value.trim(), rawId=$("#uaEmail").value.trim(), email=toEmail(rawId), password=$("#uaPass").value, role=$("#uaRole").value;
-    if(!validId(rawId)){ msg.className="msg err"; msg.textContent="Login ID can use letters, numbers, dot, dash and underscore (no spaces)."; return; }
+    const name=$("#uaName").value.trim(), password=$("#uaPass").value, role=$("#uaRole").value;
+    const nm=checkName(name); if(nm){ msg.className="msg err"; msg.textContent=nm; return; }
     if(password.length<6){ msg.className="msg err"; msg.textContent="Password must be at least 6 characters."; return; }
     b.disabled=true; msg.className="msg"; msg.textContent="Adding…";
-    try{ await api.createUser({name,email,password,role}); msg.className="msg ok"; msg.textContent="Added "+name+". Login ID: "+loginId(email); $("#uAddForm").reset(); loadUsers(); }
+    try{ await api.createUser({name, email:toEmail(name), password, role, phone:$("#uaPhone").value.trim(), department:$("#uaDept").value.trim(), checklist_access: role==="admin" || $("#uaChk").checked});
+      msg.className="msg ok"; msg.textContent="Added "+name+". They sign in with the name “"+name+"” and the password you set."; $("#uAddForm").reset(); loadUsers(); }
     catch(err){ msg.className="msg err"; msg.textContent=err.message; }
     b.disabled=false;
   });
   loadUsers();
 }
+let U_LIST=[];
 async function loadUsers(){
-  let list=[]; try{ list=await api.listProfiles(); }catch(e){ $("#uBody").innerHTML='<div class="empty msg err">'+esc(e.message)+'</div>'; return; }
-  list.sort((a,b)=>(a.role===b.role?0:a.role==="admin"?-1:1)||String(a.full_name||"").localeCompare(String(b.full_name||"")));
-  $("#uBody").innerHTML='<div class="tbl-wrap"><table><thead><tr><th>Name (shown as “Filled by”)</th><th>Login ID</th><th>Role</th><th>Status</th><th>Actions</th></tr></thead><tbody>'+
+  try{ U_LIST=await api.listProfiles(); drawUsers(); }catch(e){ const b=$("#uBody"); if(b) b.innerHTML='<div class="empty msg err">'+esc(e.message)+'</div>'; }
+}
+function drawUsers(){
+  const b=$("#uBody"); if(!b) return; const q=UM.q.trim().toLowerCase();
+  const order={admin:0,manager:1,employee:2};
+  const list=U_LIST.filter(u=>(UM.role==="All"||u.role===UM.role)&&(!q||[u.full_name,u.phone,u.department,u.email].join(" ").toLowerCase().includes(q)))
+    .sort((a,c)=>(order[a.role]-order[c.role])||String(a.full_name||"").localeCompare(String(c.full_name||"")));
+  if(!list.length){ b.innerHTML='<div class="empty">No people match.</div>'; return; }
+  b.innerHTML='<div class="tbl-wrap"><table><thead><tr><th>Name</th><th>Signs in with</th><th>Phone No.</th><th>Department</th><th>Role</th><th>Checklist</th><th>Status</th><th>Actions</th></tr></thead><tbody>'+
     list.map(u=>{ const me=u.id===S.user.id, on=u.active!==false;
-      return '<tr data-id="'+esc(u.id)+'"><td><input type="text" class="uName" value="'+esc(u.full_name)+'"></td><td>'+esc(loginId(u.email))+(me?' <span class="help">(you)</span>':'')+'</td>'+
-      '<td style="width:190px"><select class="uRole"'+(me?' disabled title="You cannot change your own role"':'')+'><option value="user"'+(u.role!=="admin"?' selected':'')+'>Zone leader (fill only)</option><option value="admin"'+(u.role==="admin"?' selected':'')+'>Admin (full rights)</option></select></td>'+
-      '<td style="width:90px"><span class="st '+(on?'Yes':'No')+'">'+(on?'Active':'Disabled')+'</span></td>'+
+      return '<tr data-id="'+esc(u.id)+'"><td style="min-width:150px"><input type="text" class="uName" value="'+esc(u.full_name)+'"></td>'+
+      '<td class="nowrap">'+esc(loginName(u.email))+(me?' <span class="help">(you)</span>':'')+'</td>'+
+      '<td style="min-width:120px"><input type="tel" class="uPhone" value="'+esc(u.phone||"")+'"></td>'+
+      '<td style="min-width:130px"><input type="text" class="uDept" value="'+esc(u.department||"")+'"></td>'+
+      '<td style="min-width:130px"><select class="uRole"'+(me?' disabled title="You cannot change your own role"':'')+'>'+Object.keys(ROLE_LABEL).map(r=>'<option value="'+r+'"'+(u.role===r?' selected':'')+'>'+ROLE_SHORT[r]+'</option>').join("")+'</select></td>'+
+      '<td style="text-align:center"><input type="checkbox" class="uChk"'+(u.role==="admin"||u.checklist_access?' checked':'')+(u.role==="admin"?' disabled title="Admin always has the checklist"':'')+' aria-label="Checklist access"></td>'+
+      '<td><span class="st '+(on?'Yes':'No')+'">'+(on?'Active':'Disabled')+'</span></td>'+
       '<td class="uActs"><button class="btn small" data-a="save">Save</button> <button class="btn small ghost" data-a="pw">Reset password</button>'+
       (me?'':' <button class="btn small ghost" data-a="'+(on?'off':'on')+'">'+(on?'Disable':'Enable')+'</button> <button class="btn small danger" data-a="del">Delete</button>')+'</td></tr>'; }).join("")+
-    '</tbody></table></div><div class="foot"><span class="msg help">'+list.length+' user(s). Disabled users cannot sign in; their past checklists stay in Records.</span></div>';
-  $("#uBody").onclick=async e=>{
+    '</tbody></table></div><div class="foot"><span class="msg help">'+list.length+' of '+U_LIST.length+' people. Disabled people cannot sign in; their checklists and issues stay saved.</span></div>';
+  b.onchange=e=>{ if(e.target.classList.contains("uRole")){ const c=$(".uChk",e.target.closest("tr")); if(e.target.value==="admin"){ c.checked=true; c.disabled=true; } else c.disabled=false; } };
+  b.onclick=async e=>{
     const a=e.target.dataset && e.target.dataset.a; if(!a) return;
-    const tr=e.target.closest("tr"), id=tr.dataset.id, u=list.find(x=>String(x.id)===id), who=u.full_name||u.email;
+    const tr=e.target.closest("tr"), id=tr.dataset.id, u=U_LIST.find(x=>String(x.id)===id), who=u.full_name||loginName(u.email);
     try{
-      if(a==="save"){ await api.updateProfile(id,{full_name:$(".uName",tr).value.trim(),role:$(".uRole",tr).value}); toast("Saved"); if(id===S.user.id){ S.user.name=$(".uName",tr).value.trim(); $("#whoName").textContent=S.user.name; } loadUsers(); }
+      if(a==="save"){ const role=$(".uRole",tr).value;
+        await api.updateProfile(id,{full_name:$(".uName",tr).value.trim()||u.full_name, phone:$(".uPhone",tr).value.trim()||null, department:$(".uDept",tr).value.trim()||null, role, checklist_access: role==="admin"||$(".uChk",tr).checked});
+        toast("Saved "+who); if(id===S.user.id){ S.user.name=$(".uName",tr).value.trim()||S.user.name; $("#whoName").textContent=S.user.name; } loadUsers(); }
       if(a==="pw"){
         const m=openModal('<h3>Reset password: '+esc(who)+'</h3><div class="body"><div class="field"><label>New password (min 6 characters)</label><input type="text" id="rpNew" autocomplete="off"></div><p class="msg err" id="rpMsg"></p></div>'+
           '<div class="actions"><button class="btn ghost" id="rpC">Cancel</button><button class="btn" id="rpS">Set password</button></div>');
@@ -895,7 +1268,7 @@ async function loadUsers(){
       }
       if(a==="off"){ if(await confirmBox("Disable "+who+"? They won't be able to sign in until you enable them again.","Disable",true)){ await api.setActive(id,false); toast(who+" disabled"); loadUsers(); } }
       if(a==="on"){ await api.setActive(id,true); toast(who+" enabled"); loadUsers(); }
-      if(a==="del"){ if(await confirmBox("Delete "+who+" permanently? Their login is removed. Checklists they submitted stay in Records. This can't be undone.","Delete",true)){ await api.deleteUser(id); toast(who+" deleted"); loadUsers(); } }
+      if(a==="del"){ if(await confirmBox("Delete "+who+" permanently? Their login is removed. Checklists and issues they submitted stay saved. This can't be undone.","Delete",true)){ await api.deleteUser(id); toast(who+" deleted"); loadUsers(); } }
     }catch(err){ toast("Could not complete: "+err.message); }
   };
 }
