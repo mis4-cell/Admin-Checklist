@@ -183,7 +183,7 @@
     <h1>Register</h1>
     <p class="sub">Create your login. You will sign in with your <b>name</b> and this password.</p>
     <div class="field"><label for="rgName">Full name <span class="req">*</span></label><input type="text" id="rgName" autocomplete="name" placeholder="e.g. Ramesh Kumar"></div>
-    <div class="field"><label for="rgPhone">Phone No. <span class="req">*</span></label><input type="tel" id="rgPhone" inputmode="tel" placeholder="10-digit mobile"></div>
+    <div class="field"><label for="rgPhone">Phone No. (optional)</label><input type="tel" id="rgPhone" inputmode="tel" placeholder="10-digit mobile"></div>
     <div class="field"><label for="rgDept">Department <span class="req">*</span></label><input type="text" id="rgDept" placeholder="e.g. Production"></div>
     <div class="field"><label for="rgPass">Password (min 6 characters) <span class="req">*</span></label><input type="password" id="rgPass" autocomplete="new-password"></div>
     <div class="field"><label for="rgPass2">Repeat password <span class="req">*</span></label><input type="password" id="rgPass2" autocomplete="new-password"></div>
@@ -252,6 +252,7 @@ function fmtDate(ds){ if(!ds) return ""; const [y,m,d]=ds.split("-").map(Number)
 function fmtDT(iso){ if(!iso) return ""; const d=new Date(iso); return d.toLocaleDateString("en-GB",{day:"2-digit",month:"short",year:"numeric"})+" "+d.toLocaleTimeString("en-GB",{hour:"2-digit",minute:"2-digit"}); }
 /* Login IDs: "Admin" -> admin@<LOGIN_DOMAIN>. Full e-mails also work. */
 const LOGIN_DOMAIN=(CFG.LOGIN_DOMAIN||"sunstarforge.com").replace(/^@/,"").trim().toLowerCase();
+const phoneOk=v=>!v||(v.match(/\d/g)||[]).length>=10;   // phone is optional; if typed, needs 10+ digits
 /* People sign in with their NAME. "Ramesh Kumar" -> ramesh.kumar@<LOGIN_DOMAIN> (no e-mail is ever sent). */
 function nameSlug(n){ return String(n||"").trim().toLowerCase().replace(/\s+/g,".").replace(/[^a-z0-9._-]/g,"").replace(/\.{2,}/g,".").replace(/^[._-]+|[._-]+$/g,""); }
 function toEmail(id){ id=String(id||"").trim(); return id.includes("@") ? id.toLowerCase() : nameSlug(id)+"@"+LOGIN_DOMAIN; }
@@ -578,7 +579,7 @@ $("#regForm").addEventListener("submit", async e=>{
   e.preventDefault(); const b=$("#rgBtn"), msg=$("#rgMsg"); msg.textContent="";
   const name=$("#rgName").value.trim(), phone=$("#rgPhone").value.trim(), department=$("#rgDept").value.trim(), p1=$("#rgPass").value, p2=$("#rgPass2").value;
   const bad=[]; const nm=checkName(name);
-  if(nm) bad.push("rgName"); if((phone.match(/\d/g)||[]).length<10) bad.push("rgPhone"); if(!department) bad.push("rgDept");
+  if(nm) bad.push("rgName"); if(!phoneOk(phone)) bad.push("rgPhone"); if(!department) bad.push("rgDept");
   if(p1.length<6) bad.push("rgPass"); if(p1!==p2) bad.push("rgPass2");
   ["rgName","rgPhone","rgDept","rgPass","rgPass2"].forEach(id=>$("#"+id).closest(".field").classList.toggle("bad",bad.includes(id)));
   if(bad.length){ msg.textContent = nm || (bad.includes("rgPhone")?"Enter a valid phone number (at least 10 digits).": bad.includes("rgPass")?"Password must be at least 6 characters.": bad.includes("rgPass2")?"The two passwords don't match.":"Please fill the fields marked in red."); return; }
@@ -1030,7 +1031,7 @@ async function renderIssues(){
     '<div class="card" style="margin-bottom:16px"><div class="toolbar"><b>Raise an issue</b><span class="help">Fields marked <span class="req">*</span> are required</span></div>'+
     '<form id="isForm" style="padding:14px" novalidate><div class="igrid">'+
       '<div class="field"><label for="isName">Employee Name <span class="req">*</span></label><input type="text" id="isName" value="'+esc(u.name)+'"></div>'+
-      '<div class="field"><label for="isPhone">Employee Phone No. <span class="req">*</span></label><input type="tel" id="isPhone" inputmode="tel" value="'+esc(u.phone||"")+'" placeholder="10-digit mobile"></div>'+
+      '<div class="field"><label for="isPhone">Employee Phone No. (optional)</label><input type="tel" id="isPhone" inputmode="tel" value="'+esc(u.phone||"")+'" placeholder="10-digit mobile"></div>'+
       '<div class="field"><label for="isDept">Department <span class="req">*</span></label><input type="text" id="isDept" list="isDeptList" value="'+esc(u.department||"")+'" placeholder="e.g. Production"><datalist id="isDeptList"></datalist></div>'+
       '<div class="field"><label for="isUrg">Work Urgency <span class="req">*</span></label><select id="isUrg"><option value="">Select…</option>'+URGENCY.map(x=>'<option>'+x+'</option>').join("")+'</select></div>'+
     '</div>'+
@@ -1052,11 +1053,11 @@ async function renderIssues(){
   $("#isRefresh").onclick=loadMyIssues;
   $("#isForm").addEventListener("submit", async e=>{
     e.preventDefault(); const msg=$("#isMsg");
-    const v={ employee_name:$("#isName").value.trim(), phone:$("#isPhone").value.trim(), department:$("#isDept").value.trim(),
+    const v={ employee_name:$("#isName").value.trim(), phone:$("#isPhone").value.trim()||null, department:$("#isDept").value.trim(),
               urgency:$("#isUrg").value, problem:$("#isProb").value.trim() };
     const bad=[];
     if(!v.employee_name) bad.push("isName");
-    if((v.phone.match(/\d/g)||[]).length<10) bad.push("isPhone");
+    if(!phoneOk(v.phone||"")) bad.push("isPhone");
     if(!v.department) bad.push("isDept");
     if(!v.urgency) bad.push("isUrg");
     if(!v.problem) bad.push("isProb");
@@ -1190,7 +1191,9 @@ function openIssue(i){
     const p={ tat_admin:$("#oTA",m.el).value.trim()||null, tat_civil:$("#oTC",m.el).value.trim()||null,
       expected_date:$("#oExp",m.el).value||null, actual_date:$("#oAct",m.el).value||null, status:$("#oSt",m.el).value, remarks:$("#oRm",m.el).value.trim()||null };
     if(adm){ Object.assign(p,{employee_name:$("#oName",m.el).value.trim(), phone:$("#oPhone",m.el).value.trim(), department:$("#oDept",m.el).value.trim(), urgency:$("#oUrg",m.el).value, problem:$("#oProb",m.el).value.trim()});
-      if(!p.employee_name||!p.phone||!p.department||!p.problem) return $("#oMsg",m.el).textContent="Name, phone, department and problem can't be empty."; }
+      p.phone=p.phone||null;
+      if(!phoneOk(p.phone||"")) return $("#oMsg",m.el).textContent="Phone number needs at least 10 digits (or leave it empty).";
+      if(!p.employee_name||!p.department||!p.problem) return $("#oMsg",m.el).textContent="Name, department and problem can't be empty."; }
     if(p.status==="Completed" && !p.actual_date) p.actual_date=todayStr();
     try{ await api.updateIssue(i.id,p); m.close(); toast("Issue No. "+i.id+" updated"); loadIssuesAll(); }
     catch(e){ $("#oMsg",m.el).textContent="Could not save: "+e.message; }
