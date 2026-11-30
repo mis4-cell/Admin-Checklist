@@ -47,7 +47,7 @@
 
   /* ---------- layout ---------- */
   #appView{display:flex;min-height:100%}
-  .sidebar{width:230px;flex:0 0 230px;background:var(--side);border-right:1px solid var(--side-dark);display:flex;flex-direction:column;padding:18px 12px}
+  .sidebar{width:230px;flex:0 0 230px;background:var(--side);border-right:1px solid var(--side-dark);display:flex;flex-direction:column;padding:18px 12px;position:sticky;top:0;height:100vh;overflow-y:auto;align-self:flex-start}
   .brand{font-weight:800;font-size:17px;color:var(--accent-dark);padding:4px 10px 14px;border-bottom:1px solid var(--side-dark);margin-bottom:12px;line-height:1.25}
   .who{padding:0 10px 12px;font-size:13px;color:var(--muted)}
   .who b{display:block;color:var(--ink);font-size:14px}
@@ -58,6 +58,7 @@
   .nav a.on{background:var(--accent);color:#fff}
   .side-foot{margin-top:auto;display:flex;flex-direction:column;gap:6px;padding-top:12px}
   .side-foot a{font-size:13px;color:var(--accent-dark);cursor:pointer;padding:6px 10px;border-radius:6px}
+  .side-foot a#logoutLink{border:1px solid var(--accent);font-weight:700;text-align:center;background:#fff}
   .side-foot a:hover{background:var(--side-dark)}
   .main{flex:1;min-width:0;padding:22px 26px 40px}
   .demo-banner{background:#fff4d6;border:1px solid #ecd48c;color:#6b5513;padding:8px 12px;border-radius:8px;margin-bottom:16px;font-size:13px}
@@ -146,7 +147,7 @@
   @media (max-width:1000px){ .igrid{grid-template-columns:repeat(2,minmax(0,1fr))} .ugrid{grid-template-columns:repeat(2,minmax(0,1fr))} }
   @media (max-width:800px){
     #appView{flex-direction:column}
-    .sidebar{width:auto;flex:none;border-right:0;border-bottom:1px solid var(--side-dark);padding:10px}
+    .sidebar{width:auto;flex:none;border-right:0;border-bottom:1px solid var(--side-dark);padding:10px;position:static;height:auto;overflow:visible;align-self:auto}
     .brand{border:0;margin:0;padding:4px 6px}
     .who{display:none}
     .nav{display:flex;flex-wrap:wrap;gap:4px}
@@ -215,7 +216,7 @@
       <a data-view="master" class="staff-only">MASTER</a>
     </nav>
     <div class="side-foot">
-      <a id="pwLink">Change password</a>
+      <a id="pwLink" class="hidden">Change password</a>
       <a id="logoutLink">Sign out</a>
     </div>
   </aside>
@@ -584,6 +585,7 @@ $("#regForm").addEventListener("submit", async e=>{
 });
 $("#logoutLink").addEventListener("click", async ()=>{ $("#modalRoot").innerHTML=""; MT.dirty=false; await api.signOut(); S.user=null; S.drafts={}; showLogin(); });
 $("#pwLink").addEventListener("click", ()=>{
+  if(!isAdmin()) return;
   const m=openModal('<h3>Change password</h3><div class="body"><div class="field"><label>New password (min 6 characters)</label><input type="password" id="np1"></div>'+
     '<div class="field"><label>Repeat new password</label><input type="password" id="np2"></div><p class="msg err" id="npMsg"></p></div>'+
     '<div class="actions"><button class="btn ghost" id="npC">Cancel</button><button class="btn" id="npS">Save</button></div>');
@@ -602,6 +604,7 @@ async function enterApp(){
   $("#whoRole").textContent=(ROLE_PILL[S.user.role]||"EMPLOYEE")+(hasChecklist()&&!isAdmin()?" · CHECKLIST":"");
   $$(".chk-only").forEach(e=>e.classList.toggle("hidden",!hasChecklist()));
   $$(".staff-only").forEach(e=>e.classList.toggle("hidden",!isStaff()));
+  $("#pwLink").classList.toggle("hidden",!isAdmin());   // only Admin may change passwords
   S.filter={dept:ALL,date:todayStr()}; S.lastToday=todayStr(); S.freq="Daily"; S.view="";
   if(hasChecklist()||isStaff()) await reloadTasks(); else S.tasks=[];
   go(hasChecklist() ? "checklist" : "issues");
