@@ -37,8 +37,12 @@ A website for daily and weekly zone checklists. It runs on **GitHub** (stores th
 **Master tab**
 Each box opens a pop-up with the full table:
 - **Manage Checklist:** all submitted checklists. Admin also gets a **Checklist tasks** tab to edit the task list.
-- **Manage Issues:** every issue, with search, filters, an Update button on each row, and a CSV download.
-- **Manage Users** (Admin only): add people, edit their name, **sign-in name**, phone and department, set the role, tick **Checklist** access, reset passwords, disable or delete people.
+- **Manage Issues:** every issue, with search, filters, an **Update** button on each row, and a CSV download.
+- **Zone Leader Performance Evaluation (Monthly):** the performance parameters and their weightage %. The weightages must add up to 100%.
+- **Zone Leaders** (Admin only): Leader Name, Emp ID, Department, Phone No., Zone Location and Line Location.
+- **Registered Users** (Admin only): Emp Name, Emp ID, Phone No. and Department of everyone who registered.
+
+In both people tables, the **⚙** button on a row opens a pop-up where you can edit every detail and choose **Save**, **Reset password** or **Delete**. The details you can edit are: name, sign-in name, Emp ID, phone, department, zone and line, role, Checklist access, "My issues" access, and Active.
 
 ---
 
@@ -95,11 +99,12 @@ where email = 'admin@sunstarforge.com';
 ```
 
 ### Step 7: Give people access
-1. Share your website link with everyone. They click **Register with your name** and become **Employees**, who can raise issues.
-2. As Admin, open **Master → Manage Users**:
-   - **Admin & Civil department people:** set Role to **Manager**, then press **Save** on their row.
-   - **People who fill the checklist:** tick **Checklist**, then press **Save** on their row.
-3. You can also add people yourself with **Add a person**. Their name is what they sign in with.
+1. Share your website link with everyone. They click **Register with your name** and become **Employees**, who can raise issues. They appear in **Master → Registered Users**.
+2. As Admin, click **⚙** on a person to open their settings:
+   - **Admin & Civil department staff:** set Role to **Manager**.
+   - **Checklist fillers:** tick **Checklist**. They then move to **Zone Leaders**.
+   - **People who should see their own issues:** tick **See "My issues" table**.
+3. Use **+ Add zone leader** or **+ Add person** to add someone yourself. Their name is what they sign in with.
 
 ---
 
