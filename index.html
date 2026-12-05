@@ -95,6 +95,16 @@
   .counts span{margin-right:10px;font-weight:700}
   .ugrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px 14px;align-items:end}
   .igrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px 14px}
+  .igrid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px 14px}
+  .dash{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;margin-bottom:14px}
+  .dcard{display:flex;flex-direction:column;align-items:flex-start;gap:4px;padding:14px 16px;border-radius:12px;border:1px solid var(--line);background:#fff;cursor:pointer;text-align:left;box-shadow:var(--shadow);border-left:6px solid var(--accent)}
+  .dcard .dl{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+  .dcard .dn{font-size:30px;font-weight:800;line-height:1.1;color:var(--ink)}
+  .dcard:hover{transform:translateY(-1px)}
+  .dcard.on{outline:3px solid rgba(139,94,52,.35)}
+  .d-Pending{border-left-color:#c0392b}.d-In-Progress{border-left-color:#d4a017}.d-On-Hold{border-left-color:#8a7b69}.d-Completed{border-left-color:#2f7d4f}.d-All{border-left-color:var(--accent)}
+  .issue-sum{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px 14px;margin-bottom:12px;padding:10px 12px;background:#f8f2e8;border-radius:8px}
+  .issue-sum span{display:block;font-size:11px;text-transform:uppercase;letter-spacing:.04em}
   textarea{resize:vertical;min-height:60px}
   .field.bad input,.field.bad select,.field.bad textarea{border-color:var(--bad);background:var(--warn-bg)}
   .field label.chk,.chk{display:flex;align-items:center;gap:8px;font-size:14px;text-transform:none;letter-spacing:0;color:var(--ink);font-weight:500;min-height:38px}
@@ -181,7 +191,9 @@
     .nav-group{display:none}
     .side-foot{flex-direction:row;margin-top:6px;padding-top:0}
     .main{padding:14px}
-    .grid2,.ugrid,.igrid{grid-template-columns:1fr}
+    .grid2,.ugrid,.igrid,.igrid3{grid-template-columns:1fr}
+    .dash{grid-template-columns:repeat(2,minmax(0,1fr))}
+    .issue-sum{grid-template-columns:1fr 1fr}
     .popup{right:auto;left:0}
   }
 </style>
@@ -350,7 +362,8 @@ const demoApi = {
   async init(){},
   async currentUser(){
     const db=demoStore.db; const u=db.users.find(x=>x.id===db.session);
-    return (u && u.active!==false) ? {id:u.id,email:u.email,name:u.full_name,role:u.role,checklist_access:!!u.checklist_access,issues_view:!!u.issues_view,checklist_sections:u.checklist_sections||null,phone:u.phone||"",department:u.department||""} : null;
+    return (u && u.active!==false) ? {id:u.id,email:u.email,name:u.full_name,role:u.role,checklist_access:!!u.checklist_access,issues_view:!!u.issues_view,checklist_sections:u.checklist_sections||null,phone:u.phone||"",department:u.department||"",
+      must_change_pw: u.role!=="admin" && !!u.checklist_access && !u.pw_changed} : null;
   },
   async signIn(email,pw){
     const db=demoStore.db; const u=db.users.find(x=>x.email.toLowerCase()===email.toLowerCase().trim() && x.password===pw);
@@ -359,7 +372,8 @@ const demoApi = {
     db.session=u.id; demoStore.save();
   },
   async signOut(){ demoStore.db.session=null; demoStore.save(); },
-  async changePassword(pw){ const db=demoStore.db; const u=db.users.find(x=>x.id===db.session); u.password=pw; demoStore.save(); },
+  async changePassword(pw){ const db=demoStore.db; const u=db.users.find(x=>x.id===db.session); if(u.password===pw) throw new Error("The new password must be different from the old one."); u.password=pw; demoStore.save(); },
+  async markPasswordChanged(){ const db=demoStore.db; const u=db.users.find(x=>x.id===db.session); u.pw_changed=true; demoStore.save(); },
   async listTasks(){ return JSON.parse(JSON.stringify(demoStore.db.tasks)); },
   async saveTasks(updates, inserts, deleteIds){
     const db=demoStore.db;
@@ -396,19 +410,21 @@ const demoApi = {
   async register({name,phone,emp_id,department,password}){
     const db=demoStore.db, email=toEmail(name);
     if(db.users.some(u=>u.email===email)) throw new Error("This name is already registered. If it is you, sign in. Otherwise add your surname or a number (e.g. "+name+" 2).");
-    const u={id:uid(),email,password,full_name:name,role:"employee",checklist_access:false,phone,emp_id,department,active:true}; db.users.push(u); db.session=u.id; demoStore.save();
+    const u={id:uid(),email,password,full_name:name,role:"employee",checklist_access:false,phone,emp_id,department,active:true,pw_changed:true}; db.users.push(u); db.session=u.id; demoStore.save();
   },
   async listIssues(mine){ const db=demoStore.db; const me=db.session; const me_u=db.users.find(u=>u.id===me)||{};
     const staff=me_u.role==="admin"||me_u.role==="manager";
     return JSON.parse(JSON.stringify((db.issues||[]).filter(i=>(mine||!staff)?i.created_by===me:true))).sort((a,b)=>b.created_at.localeCompare(a.created_at)); },
   async createIssue(row,blob){ const db=demoStore.db; const id=db.nextIssueId++; let path=null;
     if(blob){ path=db.session+"/"+Date.now()+".jpg"; db.images[path]=await blobToDataUrl(blob); }
-    db.issues.push({...row,id,created_at:new Date().toISOString(),created_by:db.session,image_path:path,tat_admin:null,tat_civil:null,expected_date:null,actual_date:null,status:"Pending",remarks:null,updated_at:null,updated_by_name:null});
+    db.issues.push({...row,id,created_at:new Date().toISOString(),created_by:db.session,image_path:path,resolution_image_path:null,urgency:"Medium",tat_admin:null,tat_civil:null,expected_date:null,actual_date:null,status:"Pending",remarks:null,updated_at:null,updated_by_name:null});
     demoStore.save(); },
   async updateIssue(id,patch){ const db=demoStore.db; const i=db.issues.find(x=>x.id===id); const me=db.users.find(u=>u.id===db.session);
     Object.assign(i,patch,{updated_at:new Date().toISOString(),updated_by_name:me?me.full_name:""}); demoStore.save(); },
   async deleteIssue(issue){ const db=demoStore.db; db.issues=db.issues.filter(x=>x.id!==issue.id); if(issue.image_path) delete db.images[issue.image_path]; demoStore.save(); },
   async issueImageUrl(path){ const u=demoStore.db.images[path]; if(!u) throw new Error("Photo not found."); return u; },
+  async uploadIssueImage(blob){ const db=demoStore.db; const path=db.session+"/res-"+Date.now()+".jpg"; db.images[path]=await blobToDataUrl(blob); demoStore.save(); return path; },
+  async removeIssueImages(paths){ const db=demoStore.db; (paths||[]).forEach(p=>delete db.images[p]); demoStore.save(); },
   async uploadChecklistPhoto(blob,date,freq,taskId){ const db=demoStore.db; const path=db.session+"/"+date+"/"+freq+"/"+taskId+"-"+Math.random().toString(36).slice(2,7)+".jpg"; db.images[path]=await blobToDataUrl(blob); return path; },
   async removeChecklistPhotos(paths){ const db=demoStore.db; paths.forEach(p=>delete db.images[p]); demoStore.save(); },
   async checklistPhotoUrl(path){ const u=demoStore.db.images[path]; if(!u) throw new Error("Photo not found."); return u; },
@@ -423,7 +439,7 @@ const demoApi = {
     if(db.users.some(u=>u.email===email)) throw new Error("This name is already registered. Add a surname or a number.");
     db.users.push({id:uid(),email,password,full_name:name,role,active:true,phone,department,checklist_access,issues_view,emp_id,zone_location,line_location,checklist_sections}); demoStore.save();
   },
-  async setPassword(id,pw){ demoStore.db.users.find(u=>u.id===id).password=pw; demoStore.save(); },
+  async setPassword(id,pw){ const db=demoStore.db, u=db.users.find(x=>x.id===id); u.password=pw; if(id!==db.session) u.pw_changed=false; demoStore.save(); },
   async setActive(id,on){ demoStore.db.users.find(u=>u.id===id).active=on; demoStore.save(); },
   async deleteUser(id){ const db=demoStore.db; db.users=db.users.filter(u=>u.id!==id); demoStore.save(); },
   async listPerfParams(){ return JSON.parse(JSON.stringify(demoStore.db.perfParams)); },
@@ -471,7 +487,8 @@ const liveApi = {
     if(r.error){ await sb.auth.signOut(); throw new Error("Could not read your profile ("+r.error.message+"). Run supabase-setup.sql again in Supabase, then sign in again."); }
     const p=r.data;
     if(!p || p.active===false){ await sb.auth.signOut(); throw new Error(p ? "Your account is disabled. Please contact the admin." : "Your account is not set up. Please contact the admin."); }
-    return {id:u.id,email:u.email,name:p.full_name||u.email,role:p.role||"employee",checklist_access:!!p.checklist_access,issues_view:!!p.issues_view,checklist_sections:p.checklist_sections||null,phone:p.phone||"",department:p.department||""};
+    return {id:u.id,email:u.email,name:p.full_name||u.email,role:p.role||"employee",checklist_access:!!p.checklist_access,issues_view:!!p.issues_view,checklist_sections:p.checklist_sections||null,phone:p.phone||"",department:p.department||"",
+      must_change_pw: p.role!=="admin" && !!p.checklist_access && !p.password_changed_at};
   },
   async signIn(email,pw){
     const {error}=await sb.auth.signInWithPassword({email:email.trim(),password:pw});
@@ -519,6 +536,12 @@ const liveApi = {
   },
   async removeChecklistPhotos(paths){ if(paths && paths.length) try{ await sb.storage.from("checklist-photos").remove(paths); }catch(e){} },
   async checklistPhotoUrl(path){ const r=await sb.storage.from("checklist-photos").createSignedUrl(path, 3600); if(r.error) throw new Error(r.error.message); return r.data.signedUrl; },
+  async uploadIssueImage(blob){
+    const path=S.user.id+"/"+Date.now()+"-"+Math.random().toString(36).slice(2,7)+".jpg";
+    const up=await sb.storage.from("issue-images").upload(path, blob, {contentType:"image/jpeg", upsert:false});
+    if(up.error) throw new Error("Photo upload failed: "+up.error.message); return path;
+  },
+  async removeIssueImages(paths){ if(paths&&paths.length) try{ await sb.storage.from("issue-images").remove(paths); }catch(e){} },
   async issueImageUrl(path){ const r=await sb.storage.from("issue-images").createSignedUrl(path, 3600); if(r.error) throw new Error(r.error.message); return r.data.signedUrl; },
   async createUser({name,email,password,role,phone,department,checklist_access,issues_view,emp_id,zone_location,line_location,checklist_sections}){
     email=email.trim().toLowerCase();
@@ -549,7 +572,8 @@ const liveApi = {
   async setLogin(id,email){ const r=await sb.rpc("admin_set_login",{target:id,new_email:email});
     if(r.error){ if(/function .*admin_set_login|schema cache/i.test(r.error.message)) throw new Error("Run the latest supabase-setup.sql in Supabase first."); throw new Error(r.error.message); } },
   async signOut(){ await sb.auth.signOut(); },
-  async changePassword(pw){ const {error}=await sb.auth.updateUser({password:pw}); if(error) throw new Error(error.message); },
+  async changePassword(pw){ const {error}=await sb.auth.updateUser({password:pw}); if(error) throw new Error(/different from the old/i.test(error.message)?"The new password must be different from the old one.":error.message); },
+  async markPasswordChanged(){ chk(await sb.rpc("mark_password_changed")); },
   async listTasks(){ return chk(await sb.from("tasks").select("*").order("frequency").order("task_no")); },
   async saveTasks(updates, inserts, deleteIds){
     if(deleteIds.length) chk(await sb.from("tasks").delete().in("id",deleteIds));
@@ -629,6 +653,7 @@ function showLogin(msg){
 $("#loginForm").addEventListener("submit", async e=>{
   e.preventDefault(); const b=$("#liBtn"); b.disabled=true; $("#liMsg").textContent="";
   try{
+    S.lastPw=$("#liPass").value;
     await api.signIn(toEmail($("#liEmail").value), $("#liPass").value);
     S.user = await api.currentUser();
     $("#liPass").value=""; enterApp();
@@ -651,6 +676,31 @@ $("#regForm").addEventListener("submit", async e=>{
   b.disabled=false;
 });
 $("#logoutLink").addEventListener("click", async ()=>{ $("#modalRoot").innerHTML=""; MT.dirty=false; await api.signOut(); S.user=null; S.drafts={}; showLogin(); });
+/* First sign-in of a zone leader: set a new password once (cannot be skipped). */
+function forcePasswordChange(){
+  return new Promise(res=>{
+    $("#appView").classList.add("hidden"); $("#loginView").classList.add("hidden");
+    const m=openModal('<h3>Change Password (One Time)</h3><div class="body">'+
+      '<p style="margin-top:0">Welcome, <b>'+esc(S.user.name)+'</b>. This is your first sign-in, so please choose your own password. You will use it from now on.</p>'+
+      '<div class="field"><label for="fpNew">New password (min 6 characters)</label><input type="password" id="fpNew" autocomplete="new-password"></div>'+
+      '<div class="field"><label for="fpNew2">Repeat new password</label><input type="password" id="fpNew2" autocomplete="new-password"></div>'+
+      '<p class="msg err" id="fpMsg"></p></div>'+
+      '<div class="actions"><button class="btn ghost" id="fpOut" style="margin-right:auto">Sign out</button><button class="btn" id="fpSave">Save password</button></div>');
+    const msg=$("#fpMsg",m.el); setTimeout(()=>$("#fpNew",m.el).focus(),50);
+    $("#fpOut",m.el).onclick=async ()=>{ m.close(); await api.signOut(); S.user=null; S.lastPw=null; showLogin(); res(false); };
+    const go=async ()=>{
+      const a=$("#fpNew",m.el).value, b=$("#fpNew2",m.el).value;
+      if(a.length<6) return msg.textContent="Use at least 6 characters.";
+      if(a!==b) return msg.textContent="The two passwords don't match.";
+      if(S.lastPw && a===S.lastPw) return msg.textContent="Choose a password different from your starting password.";
+      $("#fpSave",m.el).disabled=true; msg.textContent="";
+      try{ await api.changePassword(a); await api.markPasswordChanged(); S.user.must_change_pw=false; S.lastPw=null; m.close(); toast("Password saved"); res(true); }
+      catch(err){ msg.textContent=err.message; $("#fpSave",m.el).disabled=false; }
+    };
+    $("#fpSave",m.el).onclick=go;
+    m.el.addEventListener("keydown",e=>{ if(e.key==="Enter") go(); });
+  });
+}
 $("#pwLink").addEventListener("click", ()=>{
   if(!isAdmin()) return;
   const m=openModal('<h3>Change password</h3><div class="body"><div class="field"><label>New password (min 6 characters)</label><input type="password" id="np1"></div>'+
@@ -666,6 +716,7 @@ $("#pwLink").addEventListener("click", ()=>{
 });
 
 async function enterApp(){
+  if(S.user && S.user.must_change_pw){ if(!(await forcePasswordChange())) return; }
   $("#loginView").classList.add("hidden"); $("#appView").classList.remove("hidden");
   $("#whoName").textContent=S.user.name; $("#whoEmail").textContent="Signs in as: "+loginName(S.user.email);
   $("#whoRole").textContent=(ROLE_PILL[S.user.role]||"EMPLOYEE")+(hasChecklist()&&!isAdmin()?" · CHECKLIST":"");
@@ -1119,14 +1170,13 @@ async function renderIssues(){
   const box=$("#view-issues"); const u=S.user;
   box.innerHTML='<div class="page-head"><h2>Admin &amp; Civil Issues</h2></div>'+
     '<div class="card" style="margin-bottom:16px"><div class="toolbar"><b>Raise an issue</b><span class="help">Fields marked <span class="req">*</span> are required</span></div>'+
-    '<form id="isForm" style="padding:14px" novalidate><div class="igrid">'+
-      '<div class="field"><label for="isName">Employee Name <span class="req">*</span></label><input type="text" id="isName" value="'+esc(u.name)+'"></div>'+
-      '<div class="field"><label for="isPhone">Employee Phone No. (optional)</label><input type="tel" id="isPhone" inputmode="tel" value="'+esc(u.phone||"")+'" placeholder="10-digit mobile"></div>'+
+    '<form id="isForm" style="padding:14px" novalidate><div class="igrid3">'+
+      '<div class="field"><label for="isName">Emp Name <span class="req">*</span></label><input type="text" id="isName" value="'+esc(u.name)+'"></div>'+
+      '<div class="field"><label for="isPhone">Phone No. (optional)</label><input type="tel" id="isPhone" inputmode="tel" value="'+esc(u.phone||"")+'" placeholder="10-digit mobile"></div>'+
       '<div class="field"><label for="isDept">Department <span class="req">*</span></label><input type="text" id="isDept" list="isDeptList" value="'+esc(u.department||"")+'" placeholder="e.g. Production"><datalist id="isDeptList"></datalist></div>'+
-      '<div class="field"><label for="isUrg">Work Urgency <span class="req">*</span></label><select id="isUrg"><option value="">Select…</option>'+URGENCY.map(x=>'<option>'+x+'</option>').join("")+'</select></div>'+
     '</div>'+
-    '<div class="field"><label for="isProb">Any Problem <span class="req">*</span></label><textarea id="isProb" rows="3" placeholder="Describe the problem and where it is"></textarea></div>'+
-    '<div class="field" id="isImgField"><label for="isImg">Attachment (photo of the problem) <span class="req">*</span></label><input type="file" id="isImg" accept="image/*"><div id="isPrev" class="prev"></div></div>'+
+    '<div class="field"><label for="isProb">Description <span class="req">*</span></label><textarea id="isProb" rows="3" placeholder="Describe the problem and where it is"></textarea></div>'+
+    '<div class="field" id="isImgField"><label for="isImg">Attachment (Optional)</label><input type="file" id="isImg" accept="image/*"><div id="isPrev" class="prev"></div></div>'+
     '<div class="foot" style="padding:4px 0 0"><span class="msg" id="isMsg"></span><button class="btn" type="submit" id="isBtn">Submit issue</button></div>'+
     '</form></div>'+
     (canViewIssues() ? '<div class="card"><div class="toolbar"><b>My issues</b><span class="grow"></span><button class="btn ghost small" id="isRefresh">Refresh</button></div><div id="myIssues"><div class="empty">Loading…</div></div></div>' : '');
@@ -1138,29 +1188,24 @@ async function renderIssues(){
     try{ blob=await compressImage(f, DEMO?800:1280, DEMO?0.6:0.72); const url=URL.createObjectURL(blob);
       $("#isPrev").innerHTML='<img src="'+url+'" alt="Selected photo"><button type="button" class="btn ghost small" id="isImgX">Remove photo</button>';
       $("#isImgX").onclick=()=>{ blob=null; $("#isImg").value=""; $("#isPrev").innerHTML=""; };
-      $("#isImgField").classList.remove("bad");
     }catch(err){ $("#isImg").value=""; toast(err.message); }
   };
   if($("#isRefresh")) $("#isRefresh").onclick=loadMyIssues;
   $("#isForm").addEventListener("submit", async e=>{
     e.preventDefault(); const msg=$("#isMsg");
-    const v={ employee_name:$("#isName").value.trim(), phone:$("#isPhone").value.trim()||null, department:$("#isDept").value.trim(),
-              urgency:$("#isUrg").value, problem:$("#isProb").value.trim() };
+    const v={ employee_name:$("#isName").value.trim(), phone:$("#isPhone").value.trim()||null, department:$("#isDept").value.trim(), problem:$("#isProb").value.trim() };
     const bad=[];
     if(!v.employee_name) bad.push("isName");
     if(!phoneOk(v.phone||"")) bad.push("isPhone");
     if(!v.department) bad.push("isDept");
-    if(!v.urgency) bad.push("isUrg");
     if(!v.problem) bad.push("isProb");
-    if(!blob) bad.push("isImg");
-    ["isName","isPhone","isDept","isUrg","isProb","isImg"].forEach(id=>$("#"+id).closest(".field").classList.toggle("bad",bad.includes(id)));
-    if(bad.length){ msg.className="msg err"; msg.textContent=bad.length===1&&bad[0]==="isImg"?"Please attach a photo of the problem.":bad.includes("isPhone")&&bad.length===1?"Enter a valid phone number (at least 10 digits).":"Please fill the fields marked in red."; $("#"+bad[0]).focus(); return; }
+    ["isName","isPhone","isDept","isProb"].forEach(id=>$("#"+id).closest(".field").classList.toggle("bad",bad.includes(id)));
+    if(bad.length){ msg.className="msg err"; msg.textContent=bad.includes("isPhone")&&bad.length===1?"Enter a valid phone number (at least 10 digits), or leave it empty.":"Please fill the fields marked in red."; $("#"+bad[0]).focus(); return; }
     const b=$("#isBtn"); b.disabled=true; msg.className="msg"; msg.textContent=blob?"Uploading photo…":"Saving…";
     try{
       await api.createIssue(v, blob);
       msg.className="msg ok"; msg.textContent="Issue submitted. The Admin & Civil team will update its status.";
-      if(!canViewIssues()) toast("Issue submitted. Thank you!");
-      $("#isProb").value=""; $("#isUrg").value=""; $("#isImg").value=""; $("#isPrev").innerHTML=""; blob=null;
+      $("#isProb").value=""; $("#isImg").value=""; $("#isPrev").innerHTML=""; blob=null;
       toast("Issue submitted"); loadMyIssues();
     }catch(err){ msg.className="msg err"; msg.textContent="Could not submit: "+err.message; }
     b.disabled=false;
@@ -1172,13 +1217,12 @@ async function loadMyIssues(){
   let list=[]; try{ list=await api.listIssues(true); }catch(e){ box.innerHTML='<div class="empty msg err">Could not load: '+esc(e.message)+'</div>'; return; }
   const dl=$("#isDeptList"); if(dl){ const ds=new Set(list.map(i=>i.department).concat(S.user.department?[S.user.department]:[]).filter(Boolean)); dl.innerHTML=Array.from(ds).map(d=>'<option value="'+esc(d)+'">').join(""); }
   if(!list.length){ box.innerHTML='<div class="empty">You have not raised any issues yet.</div>'; return; }
-  box.innerHTML='<div class="tbl-wrap"><table><thead><tr><th>No.</th><th>Raised on</th><th>Any Problem</th><th>Work Urgency</th><th>Work Status</th><th>Expected Date to Complete</th><th>Actual Date of Work complete</th><th>Remarks</th><th>Image</th></tr></thead><tbody>'+
-    list.map(i=>'<tr><td class="id">'+esc(i.id)+'</td><td class="nowrap">'+esc(fmtDT(i.created_at))+'</td><td class="prob">'+esc(i.problem)+'</td>'+
-      '<td><span class="pill u-'+cls(i.urgency)+'">'+esc(i.urgency)+'</span></td><td><span class="pill s-'+cls(i.status)+'">'+esc(i.status)+'</span></td>'+
-      '<td class="nowrap">'+esc(fmtDate(i.expected_date))+'</td><td class="nowrap">'+esc(fmtDate(i.actual_date))+'</td><td>'+esc(i.remarks)+'</td>'+
-      '<td>'+(i.image_path?'<button class="btn small ghost" data-img="'+esc(i.image_path)+'">View</button>':'—')+'</td></tr>').join("")+
+  box.innerHTML='<div class="tbl-wrap"><table><thead><tr><th>S. No.</th><th>Timestamp</th><th>Emp Name</th><th>Phone No.</th><th>Department</th><th>Description</th><th>Attachment</th><th>Work Status</th><th>Remarks</th></tr></thead><tbody>'+
+    list.map(i=>'<tr><td class="id">'+esc(i.id)+'</td><td class="nowrap">'+esc(fmtDT(i.created_at))+'</td><td>'+esc(i.employee_name)+'</td><td class="nowrap">'+esc(i.phone||"—")+'</td><td>'+esc(i.department)+'</td>'+
+      '<td class="prob">'+esc(i.problem)+'</td><td>'+(i.image_path?'<button class="btn small ghost" data-img="'+esc(i.image_path)+'">View</button>':'<span class="help">—</span>')+'</td>'+
+      '<td><span class="pill s-'+cls(i.status)+'">'+esc(i.status)+'</span></td><td>'+esc(i.remarks||"")+'</td></tr>').join("")+
     '</tbody></table></div>';
-  box.onclick=e=>{ const p=e.target.dataset && e.target.dataset.img; if(p) showImage(p,"Photo of the problem"); };
+  box.onclick=e=>{ const p=e.target.dataset && e.target.dataset.img; if(p) showImage(p,"Attachment"); };
 }
 
 /* =====================================================================
@@ -1213,93 +1257,100 @@ function openMaster(which){
   if(which==="registered" && isAdmin()) openBig("Registered Users", [{key:"registered",label:"Registered Users",render:b=>renderPeople("registered",b)}]);
 }
 
-/* ----- Manage Issues ----- */
-const MI = { q:"", status:"All", urg:"All", from:"", to:"", list:[] };
+/* ----- Manage Issues (admin & managers) ----- */
+const MI = { q:"", status:"All", from:"", to:"", list:[] };
+const IS_CARDS=[["All","Total"],["Pending","Pending"],["In Progress","In Progress"],["On Hold","On Hold"],["Completed","Completed"]];
 function renderManageIssues(box){
-  box.innerHTML='<div class="toolbar wrapbar">'+
-    '<input type="text" id="miQ" placeholder="Search name, phone, department, problem…" value="'+esc(MI.q)+'" style="max-width:300px">'+
-    '<select id="miS" style="width:auto"><option>All</option>'+ISTATUS.map(s=>'<option'+(MI.status===s?' selected':'')+'>'+s+'</option>').join("")+'</select>'+
-    '<select id="miU" style="width:auto"><option value="All">All urgency</option>'+URGENCY.map(s=>'<option'+(MI.urg===s?' selected':'')+'>'+s+'</option>').join("")+'</select>'+
-    '<label class="help">From <input type="date" id="miF" value="'+esc(MI.from)+'" style="width:auto"></label>'+
-    '<label class="help">To <input type="date" id="miT" value="'+esc(MI.to)+'" style="width:auto"></label>'+
+  box.innerHTML='<div class="toolbar wrapbar" style="padding:0 0 12px"><div class="filter-wrap"><button class="btn ghost" id="miFilterBtn">&#9660; Filter<span id="miFCount"></span></button></div>'+
     '<span class="grow"></span><button class="btn" id="miCsv">&#11015; Download CSV</button></div>'+
-    '<div class="chips" id="miChips"></div><div id="miBody"><div class="empty">Loading…</div></div>';
-  $("#miQ").oninput=e=>{ MI.q=e.target.value; drawIssues(); };
-  $("#miS").onchange=e=>{ MI.status=e.target.value; drawIssues(); };
-  $("#miU").onchange=e=>{ MI.urg=e.target.value; drawIssues(); };
-  $("#miF").onchange=e=>{ MI.from=e.target.value; drawIssues(); };
-  $("#miT").onchange=e=>{ MI.to=e.target.value; drawIssues(); };
+    '<div class="dash" id="miCards"></div><div class="card"><div id="miBody"><div class="empty">Loading…</div></div></div>';
+  $("#miFilterBtn").onclick=toggleIssueFilter;
+  $("#miCards").onclick=e=>{ const c=e.target.closest("[data-st]"); if(!c) return; MI.status=c.dataset.st; drawIssues(); };
   $("#miCsv").onclick=()=>{ const l=filteredIssues(); if(!l.length) return toast("Nothing to download for these filters");
     saveCsv("admin-civil-issues_"+todayStr()+".csv",
-      ["Issue No.","Timestamp","Employee Name","Employee Phone No.","Department","Any Problem","Image attached","Work Urgency","TAT (Admin)","TAT (Civil)","Expected Date to Complete","Actual Date of Work complete","Work Status","Remarks","Last updated by","Last updated at"],
-      l.map(i=>[i.id,fmtDT(i.created_at),i.employee_name,i.phone,i.department,i.problem,i.image_path?"Yes":"No",i.urgency,i.tat_admin,i.tat_civil,i.expected_date,i.actual_date,i.status,i.remarks,i.updated_by_name,fmtDT(i.updated_at)])); };
+      ["S. No.","Timestamp","Emp Name","Phone No.","Department","Description","Attachment","Work Status","Remarks","Admin & Civil attachment","Last updated by","Last updated at"],
+      l.map(i=>[i.id,fmtDT(i.created_at),i.employee_name,i.phone,i.department,i.problem,i.image_path?"Yes":"No",i.status,i.remarks,i.resolution_image_path?"Yes":"No",i.updated_by_name,fmtDT(i.updated_at)])); };
   loadIssuesAll();
 }
 async function loadIssuesAll(){
   try{ MI.list=await api.listIssues(false); drawIssues(); }
   catch(e){ const b=$("#miBody"); if(b) b.innerHTML='<div class="empty msg err">Could not load: '+esc(e.message)+'</div>'; }
 }
-function filteredIssues(){
+/* search + dates (cards count these); status applied on top for the table */
+function baseIssues(){
   const q=MI.q.trim().toLowerCase();
   return MI.list.filter(i=>{ const d=(i.created_at||"").slice(0,10);
-    return (MI.status==="All"||i.status===MI.status)&&(MI.urg==="All"||i.urgency===MI.urg)&&(!MI.from||d>=MI.from)&&(!MI.to||d<=MI.to)&&
-      (!q||[i.id,i.employee_name,i.phone,i.department,i.problem,i.remarks,i.tat_admin,i.tat_civil].join(" ").toLowerCase().includes(q)); });
+    return (!MI.from||d>=MI.from)&&(!MI.to||d<=MI.to)&&(!q||[i.id,i.employee_name,i.phone,i.department,i.problem,i.remarks].join(" ").toLowerCase().includes(q)); });
+}
+function filteredIssues(){ return baseIssues().filter(i=>MI.status==="All"||i.status===MI.status); }
+function toggleIssueFilter(){
+  const wrap=$("#miFilterBtn").parentElement, old=$(".popup",wrap); if(old){ old.remove(); return; }
+  const p=document.createElement("div"); p.className="popup"; p.style.left="0"; p.style.right="auto"; p.style.width="320px";
+  p.innerHTML='<div class="field"><label>Search</label><input type="text" id="mfQ" value="'+esc(MI.q)+'" placeholder="Name, phone, department, description…"></div>'+
+    '<div class="field"><label>Work Status</label><select id="mfS"><option value="All">All</option>'+ISTATUS.map(s=>'<option'+(MI.status===s?' selected':'')+'>'+s+'</option>').join("")+'</select></div>'+
+    '<div class="grid2"><div class="field"><label>From</label><input type="date" id="mfF" value="'+esc(MI.from)+'"></div><div class="field"><label>To</label><input type="date" id="mfT" value="'+esc(MI.to)+'"></div></div>'+
+    '<div class="row"><button class="btn ghost small" id="mfClr">Clear</button><button class="btn ghost small" id="mfX">Cancel</button><button class="btn small" id="mfOk">Apply</button></div>';
+  wrap.appendChild(p); setTimeout(()=>$("#mfQ",p).focus(),30);
+  $("#mfX",p).onclick=()=>p.remove();
+  $("#mfClr",p).onclick=()=>{ MI.q=""; MI.status="All"; MI.from=""; MI.to=""; p.remove(); drawIssues(); };
+  $("#mfOk",p).onclick=()=>{ MI.q=$("#mfQ",p).value; MI.status=$("#mfS",p).value; MI.from=$("#mfF",p).value; MI.to=$("#mfT",p).value; p.remove(); drawIssues(); };
+  p.addEventListener("keydown",e=>{ if(e.key==="Enter") $("#mfOk",p).click(); });
 }
 function drawIssues(){
-  const b=$("#miBody"); if(!b) return; const list=filteredIssues();
-  const c={}; ISTATUS.forEach(s=>c[s]=0); MI.list.forEach(i=>c[i.status]=(c[i.status]||0)+1);
-  $("#miChips").innerHTML='<span class="chip">Total <b>'+MI.list.length+'</b></span>'+ISTATUS.map(s=>'<span class="chip"><span class="pill s-'+cls(s)+'">'+s+'</span> <b>'+c[s]+'</b></span>').join("");
+  const b=$("#miBody"); if(!b) return;
+  const base=baseIssues(), list=filteredIssues();
+  const n=[MI.q.trim(),MI.from,MI.to,MI.status!=="All"?1:""].filter(Boolean).length;
+  const fc=$("#miFCount"); if(fc) fc.textContent=n?" ("+n+")":"";
+  $("#miCards").innerHTML=IS_CARDS.map(([k,label])=>{ const c=k==="All"?base.length:base.filter(i=>i.status===k).length;
+    return '<button class="dcard d-'+cls(k)+(MI.status===k?' on':'')+'" data-st="'+esc(k)+'"><span class="dl">'+esc(label)+'</span><span class="dn">'+c+'</span></button>'; }).join("");
   if(!list.length){ b.innerHTML='<div class="empty">No issues for these filters.</div>'; return; }
-  b.innerHTML='<div class="tbl-wrap"><table class="issues"><thead><tr><th></th><th>No.</th><th>Timestamp</th><th>Employee Name</th><th>Employee Phone No.</th><th>Department</th><th>Any Problem</th><th>Any Image of the Problem</th><th>Work Urgency</th><th>TAT (Admin)</th><th>TAT (Civil)</th><th>Expected Date to Complete</th><th>Actual Date of Work complete</th><th>Work Status</th><th>Remarks</th></tr></thead><tbody>'+
-    list.map(i=>'<tr><td><button class="btn small" data-edit="'+esc(i.id)+'">Update</button></td><td class="id">'+esc(i.id)+'</td><td class="nowrap">'+esc(fmtDT(i.created_at))+'</td><td>'+esc(i.employee_name)+'</td><td class="nowrap">'+esc(i.phone)+'</td><td>'+esc(i.department)+'</td>'+
-      '<td class="prob">'+esc(i.problem)+'</td><td>'+(i.image_path?'<button class="btn small ghost" data-img="'+esc(i.image_path)+'">View</button>':'—')+'</td>'+
-      '<td><span class="pill u-'+cls(i.urgency)+'">'+esc(i.urgency)+'</span></td><td>'+esc(i.tat_admin)+'</td><td>'+esc(i.tat_civil)+'</td>'+
-      '<td class="nowrap">'+esc(fmtDate(i.expected_date))+'</td><td class="nowrap">'+esc(fmtDate(i.actual_date))+'</td>'+
-      '<td><span class="pill s-'+cls(i.status)+'">'+esc(i.status)+'</span></td><td>'+esc(i.remarks)+'</td></tr>').join("")+
-    '</tbody></table></div><div class="foot"><span class="msg help">'+list.length+' issue(s) shown</span></div>';
-  b.onclick=e=>{ const d=e.target.dataset||{}; if(d.img) showImage(d.img,"Photo of the problem"); if(d.edit) openIssue(MI.list.find(x=>String(x.id)===d.edit)); };
+  b.innerHTML='<div class="tbl-wrap"><table class="issues"><thead><tr><th>S. No.</th><th>Timestamp</th><th>Emp Name</th><th>Phone No.</th><th>Department</th><th>Description</th><th>Attachment (Optional)</th><th style="text-align:center">Actions</th></tr></thead><tbody>'+
+    list.map(i=>'<tr><td class="id">'+esc(i.id)+'</td><td class="nowrap">'+esc(fmtDT(i.created_at))+'</td><td>'+esc(i.employee_name)+'</td><td class="nowrap">'+esc(i.phone||"—")+'</td><td>'+esc(i.department)+'</td>'+
+      '<td class="prob">'+esc(i.problem)+'</td><td>'+(i.image_path?'<button class="btn small ghost" data-img="'+esc(i.image_path)+'">View</button>':'<span class="help">—</span>')+'</td>'+
+      '<td class="nowrap" style="text-align:center"><span class="pill s-'+cls(i.status)+'">'+esc(i.status)+'</span> <button class="gear" data-edit="'+esc(i.id)+'" title="Update" aria-label="Update issue '+esc(i.id)+'">'+GEAR+'</button></td></tr>').join("")+
+    '</tbody></table></div><div class="foot"><span class="msg help">'+list.length+' issue(s) shown'+(MI.status!=="All"?' · '+esc(MI.status):'')+'</span></div>';
+  b.onclick=e=>{ const g=e.target.closest("[data-edit]"), im=e.target.closest("[data-img]");
+    if(im) showImage(im.dataset.img,"Attachment");
+    if(g) openIssue(MI.list.find(x=>String(x.id)===g.dataset.edit)); };
 }
+/* ⚙ pop-up: Work Status, Remarks, Attachment (Optional) */
 function openIssue(i){
-  const adm=isAdmin();
-  const ro=(lbl,val)=>'<div class="field"><label>'+lbl+'</label><div class="rotext">'+esc(val||"—")+'</div></div>';
-  const m=openModal('<h3>Issue No. '+esc(i.id)+'</h3><div class="body">'+
-    (adm
-      ? '<div class="grid2"><div class="field"><label>Employee Name</label><input type="text" id="oName" value="'+esc(i.employee_name)+'"></div>'+
-        '<div class="field"><label>Employee Phone No.</label><input type="tel" id="oPhone" value="'+esc(i.phone)+'"></div>'+
-        '<div class="field"><label>Department</label><input type="text" id="oDept" value="'+esc(i.department)+'"></div>'+
-        '<div class="field"><label>Work Urgency</label><select id="oUrg">'+URGENCY.map(x=>'<option'+(i.urgency===x?' selected':'')+'>'+x+'</option>').join("")+'</select></div></div>'+
-        '<div class="field"><label>Any Problem</label><textarea id="oProb" rows="3">'+esc(i.problem)+'</textarea></div>'
-      : '<div class="grid2">'+ro("Employee Name",i.employee_name)+ro("Employee Phone No.",i.phone)+ro("Department",i.department)+ro("Work Urgency",i.urgency)+'</div>'+ro("Any Problem",i.problem))+
-    '<p class="help" style="margin:0 0 12px">Raised '+esc(fmtDT(i.created_at))+(i.image_path?' · <a href="#" data-img>View photo</a>':'')+'</p>'+
-    '<div class="sect">Admin &amp; Civil follow-up</div>'+
-    '<div class="grid2">'+
-      '<div class="field"><label>TAT (Admin)</label><input type="text" id="oTA" value="'+esc(i.tat_admin||"")+'" placeholder="e.g. 1 day"></div>'+
-      '<div class="field"><label>TAT (Civil)</label><input type="text" id="oTC" value="'+esc(i.tat_civil||"")+'" placeholder="e.g. 3 days"></div>'+
-      '<div class="field"><label>Expected Date to Complete</label><input type="date" id="oExp" value="'+esc(i.expected_date||"")+'"></div>'+
-      '<div class="field"><label>Actual Date of Work complete</label><input type="date" id="oAct" value="'+esc(i.actual_date||"")+'"></div>'+
-      '<div class="field"><label>Work Status</label><select id="oSt">'+ISTATUS.map(x=>'<option'+(i.status===x?' selected':'')+'>'+x+'</option>').join("")+'</select></div>'+
-    '</div>'+
-    '<div class="field"><label>Remarks</label><textarea id="oRm" rows="2">'+esc(i.remarks||"")+'</textarea></div>'+
+  const adm=isAdmin(); let blob=null, removeRes=false;
+  const m=openModal('<h3>Issue S. No. '+esc(i.id)+'</h3><div class="body">'+
+    '<div class="issue-sum"><div><span class="help">Emp Name</span><b>'+esc(i.employee_name)+'</b></div><div><span class="help">Phone No.</span>'+esc(i.phone||"—")+'</div>'+
+      '<div><span class="help">Department</span>'+esc(i.department)+'</div><div><span class="help">Timestamp</span>'+esc(fmtDT(i.created_at))+'</div></div>'+
+    '<div class="field"><label>Description</label><div class="rotext">'+esc(i.problem)+'</div></div>'+
+    (i.image_path?'<p class="help" style="margin:-4px 0 12px"><a href="#" data-img="'+esc(i.image_path)+'">View attachment from '+esc(i.employee_name)+'</a></p>':'')+
+    '<div class="sect">Admin &amp; Civil update</div>'+
+    '<div class="field"><label for="oSt">Work Status</label><select id="oSt">'+ISTATUS.map(x=>'<option'+(i.status===x?' selected':'')+'>'+x+'</option>').join("")+'</select></div>'+
+    '<div class="field"><label for="oRm">Remarks</label><textarea id="oRm" rows="3" placeholder="What was done / next step">'+esc(i.remarks||"")+'</textarea></div>'+
+    '<div class="field"><label for="oImg">Attachment (Optional)</label>'+
+      '<div id="oResCur">'+(i.resolution_image_path?'<span class="help">A photo is attached. </span><a href="#" data-img="'+esc(i.resolution_image_path)+'">View</a> · <a href="#" id="oResDel">Remove</a>':'')+'</div>'+
+      '<input type="file" id="oImg" accept="image/*"><div id="oPrev" class="prev"></div></div>'+
     (i.updated_at?'<p class="help">Last updated by '+esc(i.updated_by_name||"—")+' on '+esc(fmtDT(i.updated_at))+'</p>':'')+
     '<p class="msg err" id="oMsg"></p></div>'+
-    '<div class="actions">'+(adm?'<button class="btn danger" id="oDel" style="margin-right:auto">Delete issue</button>':'')+'<button class="btn ghost" id="oC">Cancel</button><button class="btn" id="oS">Save</button></div>', true);
+    '<div class="actions">'+(adm?'<button class="btn danger" id="oDel" style="margin-right:auto">Delete issue</button>':'')+'<button class="btn ghost" id="oC">Cancel</button><button class="btn" id="oS">Save</button></div>');
+  m.el.addEventListener("click",e=>{ const a=e.target.closest("[data-img]"); if(a){ e.preventDefault(); showImage(a.dataset.img,"Attachment"); } });
   $("#oC",m.el).onclick=m.close;
-  const imgA=$("[data-img]",m.el); if(imgA) imgA.onclick=e=>{ e.preventDefault(); showImage(i.image_path,"Photo of the problem"); };
-  $("#oSt",m.el).onchange=e=>{ if(e.target.value==="Completed" && !$("#oAct",m.el).value) $("#oAct",m.el).value=todayStr(); };
+  const del=$("#oResDel",m.el); if(del) del.onclick=e=>{ e.preventDefault(); removeRes=true; $("#oResCur",m.el).innerHTML='<span class="help">The attached photo will be removed when you press Save.</span>'; };
+  $("#oImg",m.el).onchange=async e=>{ const f=e.target.files[0]; blob=null; $("#oPrev",m.el).innerHTML=""; if(!f) return;
+    try{ blob=await compressImage(f, DEMO?800:1280, DEMO?0.6:0.72); $("#oPrev",m.el).innerHTML='<img src="'+URL.createObjectURL(blob)+'" alt="New attachment">'; }catch(err){ e.target.value=""; toast(err.message); } };
   $("#oS",m.el).onclick=async ()=>{
-    const p={ tat_admin:$("#oTA",m.el).value.trim()||null, tat_civil:$("#oTC",m.el).value.trim()||null,
-      expected_date:$("#oExp",m.el).value||null, actual_date:$("#oAct",m.el).value||null, status:$("#oSt",m.el).value, remarks:$("#oRm",m.el).value.trim()||null };
-    if(adm){ Object.assign(p,{employee_name:$("#oName",m.el).value.trim(), phone:$("#oPhone",m.el).value.trim(), department:$("#oDept",m.el).value.trim(), urgency:$("#oUrg",m.el).value, problem:$("#oProb",m.el).value.trim()});
-      p.phone=p.phone||null;
-      if(!phoneOk(p.phone||"")) return $("#oMsg",m.el).textContent="Phone number needs at least 10 digits (or leave it empty).";
-      if(!p.employee_name||!p.department||!p.problem) return $("#oMsg",m.el).textContent="Name, department and problem can't be empty."; }
-    if(p.status==="Completed" && !p.actual_date) p.actual_date=todayStr();
-    try{ await api.updateIssue(i.id,p); m.close(); toast("Issue No. "+i.id+" updated"); loadIssuesAll(); }
-    catch(e){ $("#oMsg",m.el).textContent="Could not save: "+e.message; }
+    const btn=$("#oS",m.el); btn.disabled=true;
+    const p={ status:$("#oSt",m.el).value, remarks:$("#oRm",m.el).value.trim()||null };
+    if(p.status==="Completed" && !i.actual_date) p.actual_date=todayStr();
+    if(p.status!=="Completed" && i.actual_date && i.status==="Completed") p.actual_date=null;
+    try{
+      if(blob){ p.resolution_image_path=await api.uploadIssueImage(blob); }
+      else if(removeRes){ p.resolution_image_path=null; }
+      await api.updateIssue(i.id,p);
+      if((blob||removeRes) && i.resolution_image_path) api.removeIssueImages([i.resolution_image_path]);
+      m.close(); toast("Issue S. No. "+i.id+" updated"); loadIssuesAll();
+    }catch(e){ $("#oMsg",m.el).textContent="Could not save: "+e.message; btn.disabled=false; }
   };
   if(adm) $("#oDel",m.el).onclick=async ()=>{
-    if(!(await confirmBox("Delete issue No. "+i.id+" permanently, with its photo? This can't be undone.","Delete",true))) return;
-    try{ await api.deleteIssue(i); m.close(); toast("Issue deleted"); loadIssuesAll(); }catch(e){ $("#oMsg",m.el).textContent=e.message; }
+    if(!(await confirmBox("Delete issue S. No. "+i.id+" permanently, with its attachments? This can't be undone.","Delete",true))) return;
+    try{ await api.deleteIssue(i); if(i.resolution_image_path) api.removeIssueImages([i.resolution_image_path]); m.close(); toast("Issue deleted"); loadIssuesAll(); }catch(e){ $("#oMsg",m.el).textContent=e.message; }
   };
 }
 
