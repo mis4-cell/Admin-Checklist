@@ -132,6 +132,14 @@
   .tot{display:inline-block;min-width:46px;padding:3px 8px;border-radius:20px;font-weight:800}
   .tot.good{background:#e2f2e7;color:#226640}.tot.mid{background:#fff1cc;color:#7a5a00}.tot.low{background:#fdecea;color:#a23224}
   tr.dirty td{background:#fff8e6!important}
+  td.att{min-width:112px}
+  .att-btn{display:inline-flex;align-items:center;gap:6px;padding:6px 10px;border:1px dashed var(--accent);border-radius:8px;cursor:pointer;color:var(--accent-dark);font-size:13px;font-weight:600;background:#fff;white-space:nowrap}
+  .att-btn:hover{background:var(--info-bg)}
+  .att-btn.has{border-style:solid;border-color:#b9dcc5;background:#f1f9f3;color:#245c3a;padding:3px 8px 3px 3px}
+  .att-btn img{width:38px;height:38px;object-fit:cover;border-radius:6px}
+  .att-btn input{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
+  .att-btn:focus-within{outline:3px solid rgba(139,94,52,.35)}
+  tr.missing .att-btn:not(.has){border-color:var(--bad);color:var(--bad)}
   .gear{display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;border-radius:9px;border:1px solid var(--accent);background:#fff;color:var(--accent-dark);cursor:pointer}
   .gear:hover{background:var(--accent);color:#fff}
   .gear:focus-visible{outline:3px solid rgba(139,94,52,.35)}
@@ -397,6 +405,9 @@ const demoApi = {
     Object.assign(i,patch,{updated_at:new Date().toISOString(),updated_by_name:me?me.full_name:""}); demoStore.save(); },
   async deleteIssue(issue){ const db=demoStore.db; db.issues=db.issues.filter(x=>x.id!==issue.id); if(issue.image_path) delete db.images[issue.image_path]; demoStore.save(); },
   async issueImageUrl(path){ const u=demoStore.db.images[path]; if(!u) throw new Error("Photo not found."); return u; },
+  async uploadChecklistPhoto(blob,date,freq,taskId){ const db=demoStore.db; const path=db.session+"/"+date+"/"+freq+"/"+taskId+"-"+Math.random().toString(36).slice(2,7)+".jpg"; db.images[path]=await blobToDataUrl(blob); return path; },
+  async removeChecklistPhotos(paths){ const db=demoStore.db; paths.forEach(p=>delete db.images[p]); demoStore.save(); },
+  async checklistPhotoUrl(path){ const u=demoStore.db.images[path]; if(!u) throw new Error("Photo not found."); return u; },
   async updateProfile(id,patch){ const u=demoStore.db.users.find(x=>x.id===id); Object.assign(u,patch); demoStore.save(); },
   async needsSetup(){ return !demoStore.db.users.some(u=>u.role==="admin"); },
   async setupAdmin(name,email,pw){
@@ -496,6 +507,14 @@ const liveApi = {
   },
   async updateIssue(id,patch){ chk(await sb.from("issues").update({...patch, updated_at:new Date().toISOString(), updated_by_name:S.user.name}).eq("id",id)); },
   async deleteIssue(issue){ chk(await sb.from("issues").delete().eq("id",issue.id)); if(issue.image_path) await sb.storage.from("issue-images").remove([issue.image_path]); },
+  async uploadChecklistPhoto(blob,date,freq,taskId){
+    const path=S.user.id+"/"+date+"/"+freq+"/"+taskId+"-"+Date.now().toString(36)+Math.random().toString(36).slice(2,6)+".jpg";
+    const r=await sb.storage.from("checklist-photos").upload(path, blob, {contentType:"image/jpeg", upsert:false});
+    if(r.error) throw new Error(/bucket/i.test(r.error.message)?"Photo storage is not set up. Run the latest supabase-setup.sql.":r.error.message);
+    return path;
+  },
+  async removeChecklistPhotos(paths){ if(paths && paths.length) try{ await sb.storage.from("checklist-photos").remove(paths); }catch(e){} },
+  async checklistPhotoUrl(path){ const r=await sb.storage.from("checklist-photos").createSignedUrl(path, 3600); if(r.error) throw new Error(r.error.message); return r.data.signedUrl; },
   async issueImageUrl(path){ const r=await sb.storage.from("issue-images").createSignedUrl(path, 3600); if(r.error) throw new Error(r.error.message); return r.data.signedUrl; },
   async createUser({name,email,password,role,phone,department,checklist_access,issues_view,emp_id,zone_location,line_location}){
     email=email.trim().toLowerCase();
@@ -694,10 +713,14 @@ function deptChoices(){
 const isWeekly = f => f==="Weekly";
 function effDept(){ return isWeekly(S.freq) ? ALL : S.filter.dept; }
 function draftKey(){ return S.filter.date+"|"+S.freq+"|"+effDept(); }
+const CAM_ICON='<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h3l2-3h6l2 3h3a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1z"/><circle cx="12" cy="13" r="4"/></svg>';
 function thead(weekly, deptReq){
   return '<thead><tr><th>Task ID</th><th>Description</th>'+(weekly?'':'<th>Responsible Department'+(deptReq?' <span class="req">*</span>':'')+'</th>')+
-    '<th>Status'+(deptReq?' <span class="req">*</span>':'')+'</th><th>Remarks</th></tr></thead>';
+    '<th>Status'+(deptReq?' <span class="req">*</span>':'')+'</th><th>Attachment'+(deptReq?' <span class="req">*</span>':'')+'</th><th>Remarks</th></tr></thead>';
 }
+/* "View" button for a saved checklist photo */
+const photoCell = it => '<td class="att">'+(it.photo?'<button class="btn small ghost" data-cimg="'+esc(it.photo)+'" data-t="'+esc("Task "+it.task_no+": "+it.description)+'">View photo</button>':'<span class="help">—</span>')+'</td>';
+document.addEventListener("click", e=>{ const b=e.target.closest("[data-cimg]"); if(b) showImage(b.dataset.cimg, b.dataset.t||"Photo", "checklist"); });
 
 async function renderChecklist(){
   const box=$("#view-checklist");
@@ -721,7 +744,7 @@ async function renderChecklist(){
       'It is locked. '+(isAdmin()?'Edit it from Master → Manage Checklist.':'Ask the admin if something needs to change.')+'</div>'+
       '<div class="tbl-wrap" style="margin-top:10px"><table>'+thead(weekly,false)+'<tbody>'+
       items.map(it=>'<tr><td class="id">'+esc(it.task_no)+'</td><td>'+esc(it.description)+'</td>'+(weekly?'':'<td class="dept">'+esc(it.department)+'</td>')+''+
-        '<td class="status"><span class="st '+esc(it.status)+'">'+esc(it.status)+'</span></td><td class="remarks">'+esc(it.remarks)+'</td></tr>').join("")+
+        '<td class="status"><span class="st '+esc(it.status)+'">'+esc(it.status)+'</span></td>'+photoCell(it)+'<td class="remarks">'+esc(it.remarks)+'</td></tr>').join("")+
       '</tbody></table></div>';
     return;
   }
@@ -733,21 +756,31 @@ async function renderChecklist(){
   const choices=deptChoices();
   // Daily rows start with "Select…": the person filling must choose the department.
   if(!weekly) rows.forEach(t=>{ d[t.id]=d[t.id]||{}; if(d[t.id].dept===undefined) d[t.id].dept=""; });
+  const attCell=(t,a)=>'<label class="att-btn'+(a.thumb?' has':'')+'">'+(a.thumb?'<img src="'+a.thumb+'" alt="Photo for task '+esc(t.task_no)+'">':CAM_ICON)+
+      '<span>'+(a.busy?'Reading…':a.thumb?'Change':'Add photo')+'</span><input type="file" class="phIn" accept="image/*" capture="environment" aria-label="Photo for task '+esc(t.task_no)+'"></label>';
   const deptSel=(t,a)=>{ const opts=choices.slice(); if(a.dept&&!opts.includes(a.dept)) opts.push(a.dept);
     return '<select class="dpSel" aria-label="Responsible department for task '+esc(t.task_no)+'"><option value="">Select…</option>'+opts.map(o=>'<option'+(a.dept===o?' selected':'')+'>'+esc(o)+'</option>').join("")+'</select>'; };
   card.innerHTML='<div class="tbl-wrap"><table>'+thead(weekly,true)+'<tbody>'+
     rows.map(t=>{ const a=d[t.id]||{}; return '<tr data-id="'+t.id+'"><td class="id">'+esc(t.task_no)+'</td><td>'+esc(t.description)+'</td>'+
       (weekly?'':'<td class="dept">'+deptSel(t,a)+'</td>')+
       '<td class="status"><select class="stSel '+esc(a.status||"")+'" aria-label="Status for task '+esc(t.task_no)+'"><option value="">Select…</option>'+["Yes","No","NA"].map(o=>'<option'+(a.status===o?' selected':'')+'>'+o+'</option>').join("")+'</select></td>'+
+      '<td class="att">'+attCell(t,a)+'</td>'+
       '<td class="remarks"><input type="text" class="rmIn" placeholder="Optional" value="'+esc(a.remarks||"")+'"></td></tr>'; }).join("")+
     '</tbody></table></div>'+
-    '<div class="foot"><span class="msg" id="clMsg">'+esc(fmtDate(S.filter.date))+' · '+rows.length+' task(s) · '+(weekly?'Status is':'Department and Status are')+' required on every row</span>'+
+    '<div class="foot"><span class="msg" id="clMsg">'+esc(fmtDate(S.filter.date))+' · '+rows.length+' task(s) · '+(weekly?'Status and a photo are':'Department, Status and a photo are')+' required on every row</span>'+
     '<button class="btn ghost" id="clClear">Clear</button><button class="btn" id="clSubmit">Submit checklist</button></div>';
 
-  const rowDone=id=>d[id]&&d[id].status&&(weekly||d[id].dept);
-  card.addEventListener("change", e=>{
+  const rowDone=id=>d[id]&&d[id].status&&(weekly||d[id].dept)&&d[id].blob;
+  card.addEventListener("change", async e=>{
     const tr=e.target.closest("tr[data-id]"); if(!tr) return; const id=tr.dataset.id;
     d[id]=d[id]||{};
+    if(e.target.classList.contains("phIn")){
+      const f=e.target.files[0]; if(!f) return; const cell=e.target.closest("td"); const t=rows.find(x=>String(x.id)===id);
+      d[id].busy=true; cell.innerHTML=attCell(t,d[id]);
+      try{ const blob=await compressImage(f, DEMO?480:800, DEMO?0.5:0.6); if(d[id].thumb) URL.revokeObjectURL(d[id].thumb); d[id].blob=blob; d[id].thumb=URL.createObjectURL(blob); }
+      catch(err){ toast(err.message); }
+      d[id].busy=false; cell.innerHTML=attCell(t,d[id]); if(rowDone(id)) tr.classList.remove("missing"); return;
+    }
     if(e.target.classList.contains("stSel")){ d[id].status=e.target.value; e.target.className="stSel "+e.target.value; }
     if(e.target.classList.contains("dpSel")){ d[id].dept=e.target.value; }
     if(rowDone(id)) tr.classList.remove("missing");
@@ -760,13 +793,23 @@ async function renderChecklist(){
     const missing=rows.filter(t=>!rowDone(t.id));
     $$("#clCard tr[data-id]").forEach(tr=>tr.classList.toggle("missing", missing.some(m=>String(m.id)===tr.dataset.id)));
     const msg=$("#clMsg");
-    if(missing.length){ msg.className="msg err"; msg.textContent=missing.length+" row(s) are incomplete. Fill the red rows."; const f=$("#clCard tr.missing select"); if(f) f.focus(); return; }
+    if(missing.length){ const np=missing.filter(t=>!(d[t.id]&&d[t.id].blob)).length; msg.className="msg err"; msg.textContent=missing.length+" row(s) are incomplete"+(np?" ("+np+" without a photo)":"")+". Fill the red rows."; const f=$("#clCard tr.missing select, #clCard tr.missing .att-btn"); if(f) f.scrollIntoView({block:"center"}); return; }
     if(!(await confirmBox("Submit this "+S.freq.toLowerCase()+" checklist for "+fmtDate(S.filter.date)+"? It can't be changed afterwards.","Submit"))) return;
-    const btn=$("#clSubmit"); btn.disabled=true;
+    const btn=$("#clSubmit"); btn.disabled=true; $("#clClear").disabled=true;
+    // 1) upload the photos (4 at a time), 2) save the checklist with the photo paths
+    const paths={}; let done=0, failed=null;
+    msg.className="msg"; msg.textContent="Uploading photos 0 / "+rows.length+"…";
+    const queue=rows.slice();
+    const worker=async ()=>{ while(queue.length && !failed){ const t=queue.shift();
+      try{ paths[t.id]=await api.uploadChecklistPhoto(d[t.id].blob, S.filter.date, S.freq, t.id); done++; msg.textContent="Uploading photos "+done+" / "+rows.length+"…"; }
+      catch(err){ failed=err; } } };
+    await Promise.all([worker(),worker(),worker(),worker()]);
+    if(failed){ api.removeChecklistPhotos(Object.values(paths)); btn.disabled=false; $("#clClear").disabled=false; msg.className="msg err"; msg.textContent="Photo upload failed: "+failed.message+". Check the internet connection and press Submit again."; return; }
+    msg.textContent="Saving checklist…";
     const row={ sub_date:S.filter.date, frequency:S.freq, department:dept, filled_by:S.user.id, filled_by_name:S.user.name,
-      items: rows.map(t=>({task_id:t.id,task_no:t.task_no,description:t.description,department:weekly?"":d[t.id].dept,frequency:t.frequency,status:d[t.id].status,remarks:(d[t.id].remarks||"").trim()})) };
-    try{ await api.createSubmission(row); delete S.drafts[key]; toast("Checklist submitted"); renderChecklist(); }
-    catch(e){ btn.disabled=false; msg.className="msg err"; msg.textContent = e.dup ? "You already submitted this checklist for this date. Ask the admin to edit it." : "Could not submit: "+e.message; if(e.dup) renderChecklist(); }
+      items: rows.map(t=>({task_id:t.id,task_no:t.task_no,description:t.description,department:weekly?"":d[t.id].dept,frequency:t.frequency,status:d[t.id].status,photo:paths[t.id],remarks:(d[t.id].remarks||"").trim()})) };
+    try{ await api.createSubmission(row); rows.forEach(t=>{ if(d[t.id].thumb) URL.revokeObjectURL(d[t.id].thumb); }); delete S.drafts[key]; toast("Checklist submitted"); renderChecklist(); }
+    catch(e){ api.removeChecklistPhotos(Object.values(paths)); btn.disabled=false; $("#clClear").disabled=false; msg.className="msg err"; msg.textContent = e.dup ? "You already submitted this checklist for this date. Ask the admin to edit it." : "Could not submit: "+e.message; if(e.dup) renderChecklist(); }
   };
 }
 
@@ -838,9 +881,9 @@ function openRecord(s){
     '<div class="field"><label>Frequency</label><input type="text" value="'+esc(s.frequency)+'" disabled></div>'+
     (weekly?'':'<div class="field"><label>Department filter</label><select id="eDept">'+deptOpts.map(d=>'<option'+(s.department===d?' selected':'')+'>'+esc(d)+'</option>').join("")+'</select></div>')+
     '<div class="field"><label>Filled by</label><input type="text" id="eName" value="'+esc(s.filled_by_name)+'"></div></div>'+
-    '<div class="tbl-wrap"><table><thead><tr><th>Task ID</th><th>Description</th>'+(weekly?'':'<th>Responsible Department</th>')+'<th>Status</th><th>Remarks</th></tr></thead><tbody>'+
+    '<div class="tbl-wrap"><table><thead><tr><th>Task ID</th><th>Description</th>'+(weekly?'':'<th>Responsible Department</th>')+'<th>Status</th><th>Attachment</th><th>Remarks</th></tr></thead><tbody>'+
     items.map((it,i)=>'<tr data-i="'+i+'"><td class="id">'+esc(it.task_no)+'</td><td>'+esc(it.description)+'</td>'+(weekly?'':'<td class="dept">'+rowDept(it)+'</td>')+
-      '<td class="status"><select class="eSt '+esc(it.status)+'">'+["Yes","No","NA"].map(o=>'<option'+(it.status===o?' selected':'')+'>'+o+'</option>').join("")+'</select></td>'+
+      '<td class="status"><select class="eSt '+esc(it.status)+'">'+["Yes","No","NA"].map(o=>'<option'+(it.status===o?' selected':'')+'>'+o+'</option>').join("")+'</select></td>'+photoCell(it)+
       '<td class="remarks"><input type="text" class="eRm" value="'+esc(it.remarks)+'"></td></tr>').join("")+'</tbody></table></div>'+
     '<p class="help">Submitted '+esc(fmtDT(s.created_at))+(s.updated_at&&s.updated_at!==s.created_at?' · last edited '+esc(fmtDT(s.updated_at)):'')+'</p><p class="msg err" id="eMsg"></p></div>'+
     '<div class="actions"><button class="btn danger" id="eDel" style="margin-right:auto">Delete record</button><button class="btn ghost" id="eClose">Close</button><button class="btn" id="eSave">Save changes</button></div>', true);
@@ -854,27 +897,27 @@ function openRecord(s){
   };
   $("#eDel",m.el).onclick=async ()=>{
     if(!(await confirmBox("Delete this record permanently? This can't be undone.","Delete",true))) return;
-    try{ await api.deleteSubmission(s.id); m.close(); toast("Record deleted"); loadRecords(); }catch(e){ $("#eMsg",m.el).textContent=e.message; }
+    try{ await api.deleteSubmission(s.id); api.removeChecklistPhotos((s.items||[]).map(i=>i.photo).filter(Boolean)); m.close(); toast("Record deleted"); loadRecords(); }catch(e){ $("#eMsg",m.el).textContent=e.message; }
   };
 }
 function viewRecord(s){
   const weekly=isWeekly(s.frequency), items=s.items||[];
   const m=openModal('<h3>Checklist: '+esc(fmtDate(s.sub_date))+' · '+esc(s.frequency)+'</h3><div class="body">'+
     '<p class="help" style="margin-top:0">Filled by <b>'+esc(s.filled_by_name)+'</b>'+(weekly?'':' · '+esc(s.department))+' · submitted '+esc(fmtDT(s.created_at))+'</p>'+
-    '<div class="tbl-wrap"><table><thead><tr><th>Task ID</th><th>Description</th>'+(weekly?'':'<th>Responsible Department</th>')+'<th>Status</th><th>Remarks</th></tr></thead><tbody>'+
+    '<div class="tbl-wrap"><table><thead><tr><th>Task ID</th><th>Description</th>'+(weekly?'':'<th>Responsible Department</th>')+'<th>Status</th><th>Attachment</th><th>Remarks</th></tr></thead><tbody>'+
     items.map(it=>'<tr><td class="id">'+esc(it.task_no)+'</td><td>'+esc(it.description)+'</td>'+(weekly?'':'<td class="dept">'+esc(it.department)+'</td>')+
-      '<td class="status"><span class="st '+esc(it.status)+'">'+esc(it.status)+'</span></td><td class="remarks">'+esc(it.remarks)+'</td></tr>').join("")+'</tbody></table></div></div>'+
+      '<td class="status"><span class="st '+esc(it.status)+'">'+esc(it.status)+'</span></td>'+photoCell(it)+'<td class="remarks">'+esc(it.remarks)+'</td></tr>').join("")+'</tbody></table></div></div>'+
     '<div class="actions"><button class="btn" data-x>Close</button></div>', true);
   $("[data-x]",m.el).onclick=m.close;
 }
 function downloadCsv(){
   const list=filteredRecords();
   if(!list.length){ toast("Nothing to download for these filters"); return; }
-  const head=["Date","Frequency","Department filter","Filled by","Task ID","Description","Responsible Department","Status","Remarks","Submitted at"];
+  const head=["Date","Frequency","Department filter","Filled by","Task ID","Description","Responsible Department","Status","Photo attached","Remarks","Submitted at"];
   const q=v=>'"'+String(v??"").replace(/"/g,'""')+'"';
   const lines=[head.map(q).join(",")];
   list.slice().sort((a,b)=>a.sub_date.localeCompare(b.sub_date)).forEach(s=>(s.items||[]).forEach(i=>lines.push(
-    [s.sub_date,s.frequency,isWeekly(s.frequency)?"":s.department,s.filled_by_name,i.task_no,i.description,isWeekly(s.frequency)?"":i.department,i.status,i.remarks,fmtDT(s.created_at)].map(q).join(","))));
+    [s.sub_date,s.frequency,isWeekly(s.frequency)?"":s.department,s.filled_by_name,i.task_no,i.description,isWeekly(s.frequency)?"":i.department,i.status,i.photo?"Yes":"No",i.remarks,fmtDT(s.created_at)].map(q).join(","))));
   const blob=new Blob(["﻿"+lines.join("\r\n")],{type:"text/csv;charset=utf-8"});
   const a=document.createElement("a"); a.href=URL.createObjectURL(blob);
   a.download="zone-leader-checklist_"+(R.from||"all")+"_to_"+(R.to||"all")+".csv"; document.body.appendChild(a); a.click(); a.remove();
@@ -1037,10 +1080,10 @@ function compressImage(file, max, quality){
   });
 }
 function blobToDataUrl(b){ return new Promise(r=>{ const fr=new FileReader(); fr.onload=()=>r(fr.result); fr.readAsDataURL(b); }); }
-async function showImage(path, title){
+async function showImage(path, title, kind){
   const m=openModal('<h3>'+esc(title||"Photo")+'</h3><div class="body" style="text-align:center"><p class="help">Loading…</p></div><div class="actions"><button class="btn" data-x>Close</button></div>', true);
   $("[data-x]",m.el).onclick=m.close;
-  try{ const u=await api.issueImageUrl(path); $(".body",m.el).innerHTML='<img src="'+esc(u)+'" alt="Photo of the problem" style="max-width:100%;max-height:70vh;border-radius:8px">'; }
+  try{ const u=kind==="checklist" ? await api.checklistPhotoUrl(path) : await api.issueImageUrl(path); $(".body",m.el).innerHTML='<img src="'+esc(u)+'" alt="Photo of the problem" style="max-width:100%;max-height:70vh;border-radius:8px">'; }
   catch(e){ $(".body",m.el).innerHTML='<p class="msg err">Could not open the photo: '+esc(e.message)+'</p>'; }
 }
 /* Full-screen pop-up used by the Master boxes. tabs = [{key,label,render(box)}] */
