@@ -705,14 +705,8 @@ document.addEventListener("visibilitychange", ()=>{ if(!document.hidden) dayWatc
 /* =====================================================================
    CHECKLIST
    ===================================================================== */
-/* Checklist sections this person may see (null = all). Set by Admin in ⚙ settings;
-   otherwise, if the person's Department is exactly a section name, only that section. */
-function mySections(){
-  const u=S.user; if(!u || u.role==="admin") return null;
-  if(u.checklist_sections && u.checklist_sections.length) return u.checklist_sections;
-  const secs=new Set(S.tasks.filter(t=>t.frequency==="Daily").map(t=>t.department));
-  return (u.department && secs.has(u.department)) ? [u.department] : null;
-}
+/* Every zone leader sees every checklist description. */
+function mySections(){ return null; }
 function deptsFor(freq){
   const ms=mySections();
   const set=new Set(S.tasks.filter(t=>t.active&&t.frequency===freq&&(!ms||freq!=="Daily"||ms.includes(t.department))).map(t=>t.department||NA_DEPT));
@@ -1388,9 +1382,6 @@ function openPerson(u, kind, box){
       '<label class="chk"><input type="checkbox" id="psChk"'+(u.role==="admin"||u.checklist_access?' checked':'')+(u.role==="admin"?' disabled':'')+'> Checklist (zone leader)</label>'+
       '<label class="chk"><input type="checkbox" id="psIss"'+(u.role==="admin"||u.issues_view?' checked':'')+(u.role==="admin"?' disabled':'')+'> See “My issues” table</label>'+
       (isNew||me?'':'<label class="chk"><input type="checkbox" id="psAct"'+(u.active!==false?' checked':'')+'> Active (can sign in)</label>')+
-    '</div></div>'+
-    '<div class="field" id="psSecWrap"><label>Checklist sections this person fills <span class="help" style="text-transform:none;letter-spacing:0">(none ticked = all sections)</span></label><div class="chkrow">'+
-      checklistSections().map(s=>'<label class="chk"><input type="checkbox" class="psSec" value="'+esc(s)+'"'+((u.checklist_sections||[]).includes(s)?' checked':'')+'> '+esc(s)+'</label>').join("")+
     '</div></div><p class="msg err" id="psMsg"></p></div>'+
     '<div class="actions">'+(isNew||me?'':'<button class="btn danger" id="psDel" style="margin-right:auto">Delete</button>')+
       (isNew?'<button class="btn ghost" id="psCancel">Cancel</button><button class="btn" id="psSave">Add</button>'
@@ -1403,7 +1394,6 @@ function openPerson(u, kind, box){
     const d={ full_name:name, emp_id:$m("#psEmp").value.trim()||null, phone:$m("#psPhone").value.trim()||null, department:$m("#psDept").value.trim()||null,
       role, checklist_access: role==="admin"||$m("#psChk").checked, issues_view: role==="admin"||$m("#psIss").checked };
     if($m("#psZone")){ d.zone_location=$m("#psZone").value.trim()||null; d.line_location=$m("#psLine").value.trim()||null; }
-    const secs=$$(".psSec",m.el).filter(c=>c.checked).map(c=>c.value); d.checklist_sections = secs.length?secs:null;
     if(!name) return msg.textContent="Enter the name.";
     if(d.phone && !phoneOk(d.phone)) return msg.textContent="Phone number needs at least 10 digits (or leave it empty).";
     const btn=$m("#psSave"); btn.disabled=true; msg.textContent="";
