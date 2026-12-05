@@ -133,6 +133,8 @@
   .tot.good{background:#e2f2e7;color:#226640}.tot.mid{background:#fff1cc;color:#7a5a00}.tot.low{background:#fdecea;color:#a23224}
   tr.dirty td{background:#fff8e6!important}
   table.pp tr.inactive td{opacity:.55}
+  .ppV{width:90px!important}.ppV.edited{border-color:#c79a2b!important;background:#fff8e6}.ppV.over{border-color:var(--bad)!important;background:var(--warn-bg)}
+  .help.small{font-size:11.5px;margin-top:3px}
   table.pp tr.totrow td{background:var(--side)!important}
   td.att{min-width:112px}
   .att-btn{display:inline-flex;align-items:center;gap:6px;padding:6px 10px;border:1px dashed var(--accent);border-radius:8px;cursor:pointer;color:var(--accent-dark);font-size:13px;font-weight:600;background:#fff;white-space:nowrap}
@@ -348,7 +350,7 @@ const demoApi = {
   async init(){},
   async currentUser(){
     const db=demoStore.db; const u=db.users.find(x=>x.id===db.session);
-    return (u && u.active!==false) ? {id:u.id,email:u.email,name:u.full_name,role:u.role,checklist_access:!!u.checklist_access,issues_view:!!u.issues_view,phone:u.phone||"",department:u.department||""} : null;
+    return (u && u.active!==false) ? {id:u.id,email:u.email,name:u.full_name,role:u.role,checklist_access:!!u.checklist_access,issues_view:!!u.issues_view,checklist_sections:u.checklist_sections||null,phone:u.phone||"",department:u.department||""} : null;
   },
   async signIn(email,pw){
     const db=demoStore.db; const u=db.users.find(x=>x.email.toLowerCase()===email.toLowerCase().trim() && x.password===pw);
@@ -390,7 +392,7 @@ const demoApi = {
     Object.assign(s,patch,{updated_at:new Date().toISOString()}); demoStore.save();
   },
   async deleteSubmission(id){ const db=demoStore.db; db.submissions=db.submissions.filter(s=>s.id!==id); demoStore.save(); },
-  async listProfiles(){ return demoStore.db.users.map(u=>({id:u.id,email:u.email,full_name:u.full_name,role:u.role,active:u.active!==false,checklist_access:!!u.checklist_access,issues_view:!!u.issues_view,phone:u.phone||"",department:u.department||"",emp_id:u.emp_id||"",zone_location:u.zone_location||"",line_location:u.line_location||""})); },
+  async listProfiles(){ return demoStore.db.users.map(u=>({id:u.id,email:u.email,full_name:u.full_name,role:u.role,active:u.active!==false,checklist_access:!!u.checklist_access,issues_view:!!u.issues_view,phone:u.phone||"",department:u.department||"",emp_id:u.emp_id||"",zone_location:u.zone_location||"",line_location:u.line_location||"",checklist_sections:u.checklist_sections||null})); },
   async register({name,phone,emp_id,department,password}){
     const db=demoStore.db, email=toEmail(name);
     if(db.users.some(u=>u.email===email)) throw new Error("This name is already registered. If it is you, sign in. Otherwise add your surname or a number (e.g. "+name+" 2).");
@@ -416,10 +418,10 @@ const demoApi = {
     const db=demoStore.db; const u={id:uid(),email:email.trim().toLowerCase(),password:pw,full_name:name,role:"admin",active:true};
     db.users.push(u); db.session=u.id; demoStore.save();
   },
-  async createUser({name,email,password,role,phone,department,checklist_access,issues_view,emp_id,zone_location,line_location}){
+  async createUser({name,email,password,role,phone,department,checklist_access,issues_view,emp_id,zone_location,line_location,checklist_sections}){
     const db=demoStore.db; email=email.trim().toLowerCase();
     if(db.users.some(u=>u.email===email)) throw new Error("This name is already registered. Add a surname or a number.");
-    db.users.push({id:uid(),email,password,full_name:name,role,active:true,phone,department,checklist_access,issues_view,emp_id,zone_location,line_location}); demoStore.save();
+    db.users.push({id:uid(),email,password,full_name:name,role,active:true,phone,department,checklist_access,issues_view,emp_id,zone_location,line_location,checklist_sections}); demoStore.save();
   },
   async setPassword(id,pw){ demoStore.db.users.find(u=>u.id===id).password=pw; demoStore.save(); },
   async setActive(id,on){ demoStore.db.users.find(u=>u.id===id).active=on; demoStore.save(); },
@@ -469,7 +471,7 @@ const liveApi = {
     if(r.error){ await sb.auth.signOut(); throw new Error("Could not read your profile ("+r.error.message+"). Run supabase-setup.sql again in Supabase, then sign in again."); }
     const p=r.data;
     if(!p || p.active===false){ await sb.auth.signOut(); throw new Error(p ? "Your account is disabled. Please contact the admin." : "Your account is not set up. Please contact the admin."); }
-    return {id:u.id,email:u.email,name:p.full_name||u.email,role:p.role||"employee",checklist_access:!!p.checklist_access,issues_view:!!p.issues_view,phone:p.phone||"",department:p.department||""};
+    return {id:u.id,email:u.email,name:p.full_name||u.email,role:p.role||"employee",checklist_access:!!p.checklist_access,issues_view:!!p.issues_view,checklist_sections:p.checklist_sections||null,phone:p.phone||"",department:p.department||""};
   },
   async signIn(email,pw){
     const {error}=await sb.auth.signInWithPassword({email:email.trim(),password:pw});
@@ -518,10 +520,10 @@ const liveApi = {
   async removeChecklistPhotos(paths){ if(paths && paths.length) try{ await sb.storage.from("checklist-photos").remove(paths); }catch(e){} },
   async checklistPhotoUrl(path){ const r=await sb.storage.from("checklist-photos").createSignedUrl(path, 3600); if(r.error) throw new Error(r.error.message); return r.data.signedUrl; },
   async issueImageUrl(path){ const r=await sb.storage.from("issue-images").createSignedUrl(path, 3600); if(r.error) throw new Error(r.error.message); return r.data.signedUrl; },
-  async createUser({name,email,password,role,phone,department,checklist_access,issues_view,emp_id,zone_location,line_location}){
+  async createUser({name,email,password,role,phone,department,checklist_access,issues_view,emp_id,zone_location,line_location,checklist_sections}){
     email=email.trim().toLowerCase();
     chk(await sb.from("allowed_users").upsert({email,full_name:name,role,phone:phone||null,department:department||null,checklist_access:!!checklist_access,issues_view:!!issues_view,
-      emp_id:emp_id||null,zone_location:zone_location||null,line_location:line_location||null}));
+      emp_id:emp_id||null,zone_location:zone_location||null,line_location:line_location||null,checklist_sections:checklist_sections||null}));
     // A separate, throw-away connection creates the account so the admin stays signed in.
     const tmp=window.supabase.createClient(CFG.SUPABASE_URL.trim(), CFG.SUPABASE_ANON_KEY.trim(),
       {auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false,storageKey:"zlc-tmp-"+Date.now()}});
@@ -703,8 +705,17 @@ document.addEventListener("visibilitychange", ()=>{ if(!document.hidden) dayWatc
 /* =====================================================================
    CHECKLIST
    ===================================================================== */
+/* Checklist sections this person may see (null = all). Set by Admin in ⚙ settings;
+   otherwise, if the person's Department is exactly a section name, only that section. */
+function mySections(){
+  const u=S.user; if(!u || u.role==="admin") return null;
+  if(u.checklist_sections && u.checklist_sections.length) return u.checklist_sections;
+  const secs=new Set(S.tasks.filter(t=>t.frequency==="Daily").map(t=>t.department));
+  return (u.department && secs.has(u.department)) ? [u.department] : null;
+}
 function deptsFor(freq){
-  const set=new Set(S.tasks.filter(t=>t.active&&t.frequency===freq).map(t=>t.department||NA_DEPT));
+  const ms=mySections();
+  const set=new Set(S.tasks.filter(t=>t.active&&t.frequency===freq&&(!ms||freq!=="Daily"||ms.includes(t.department))).map(t=>t.department||NA_DEPT));
   return Array.from(set).sort(deptSort);
 }
 /* Departments a zone leader can pick on a Daily row */
@@ -751,7 +762,8 @@ async function renderChecklist(){
     return;
   }
 
-  const rows=S.tasks.filter(t=>t.active&&t.frequency===S.freq&&(dept===ALL||(t.department||NA_DEPT)===dept))
+  const ms=mySections();
+  const rows=S.tasks.filter(t=>t.active&&t.frequency===S.freq&&(dept===ALL||(t.department||NA_DEPT)===dept)&&(!ms||weekly||ms.includes(t.department)))
                     .sort((a,b)=>a.task_no-b.task_no);
   if(!rows.length){ card.innerHTML='<div class="empty">No '+esc(S.freq.toLowerCase())+' tasks'+(dept!==ALL?' for '+esc(dept):'')+'.'+(isAdmin()?' Add some in Master → Manage Checklist → Checklist tasks.':'')+'</div>'; return; }
   const key=draftKey(); const d=S.drafts[key]||(S.drafts[key]={});
@@ -1189,7 +1201,7 @@ async function renderMaster(){
   box.innerHTML='<div class="page-head"><h2>Master</h2></div><div class="master-grid">'+
     '<button class="mcard" data-m="checklist"><span class="mi">'+ICONS.checklist+'</span><b>Manage Checklist</b><span class="help">'+(isAdmin()?'See every submitted checklist, edit records and the checklist tasks.':'See every submitted checklist.')+'</span><span class="mcount" id="mcC"></span></button>'+
     '<button class="mcard" data-m="issues"><span class="mi">'+ICONS.issues+'</span><b>Manage Issues</b><span class="help">See every Admin &amp; Civil issue and update TAT, dates, status and remarks.</span><span class="mcount" id="mcI"></span></button>'+
-    '<button class="mcard" data-m="perf"><span class="mi">'+ICONS.perf+'</span><b>Zone Leader Performance Evaluation (Monthly)</b><span class="help">Weightage % achieved by each zone leader, worked out from the “Yes” rows of their checklists.</span><span class="mcount" id="mcP"></span></button>'+
+    '<button class="mcard" data-m="perf"><span class="mi">'+ICONS.perf+'</span><b>Zone Leader Performance Evaluation (Monthly)</b><span class="help">Max. Weightage % and each zone leader’s Weightage %, worked out from the “Yes” rows of their checklists.</span><span class="mcount" id="mcP"></span></button>'+
     (isAdmin()?'<button class="mcard" data-m="leaders"><span class="mi">'+ICONS.users+'</span><b>Zone Leaders</b><span class="help">Leader name, Emp ID, department, phone, zone and line location.</span><span class="mcount" id="mcZ"></span></button>'+
                '<button class="mcard" data-m="registered"><span class="mi">'+ICONS.users+'</span><b>Registered Users</b><span class="help">Everyone who registered on the website: name, Emp ID, phone, department.</span><span class="mcount" id="mcR"></span></button>':'')+
     '</div>';
@@ -1376,6 +1388,9 @@ function openPerson(u, kind, box){
       '<label class="chk"><input type="checkbox" id="psChk"'+(u.role==="admin"||u.checklist_access?' checked':'')+(u.role==="admin"?' disabled':'')+'> Checklist (zone leader)</label>'+
       '<label class="chk"><input type="checkbox" id="psIss"'+(u.role==="admin"||u.issues_view?' checked':'')+(u.role==="admin"?' disabled':'')+'> See “My issues” table</label>'+
       (isNew||me?'':'<label class="chk"><input type="checkbox" id="psAct"'+(u.active!==false?' checked':'')+'> Active (can sign in)</label>')+
+    '</div></div>'+
+    '<div class="field" id="psSecWrap"><label>Checklist sections this person fills <span class="help" style="text-transform:none;letter-spacing:0">(none ticked = all sections)</span></label><div class="chkrow">'+
+      checklistSections().map(s=>'<label class="chk"><input type="checkbox" class="psSec" value="'+esc(s)+'"'+((u.checklist_sections||[]).includes(s)?' checked':'')+'> '+esc(s)+'</label>').join("")+
     '</div></div><p class="msg err" id="psMsg"></p></div>'+
     '<div class="actions">'+(isNew||me?'':'<button class="btn danger" id="psDel" style="margin-right:auto">Delete</button>')+
       (isNew?'<button class="btn ghost" id="psCancel">Cancel</button><button class="btn" id="psSave">Add</button>'
@@ -1388,6 +1403,7 @@ function openPerson(u, kind, box){
     const d={ full_name:name, emp_id:$m("#psEmp").value.trim()||null, phone:$m("#psPhone").value.trim()||null, department:$m("#psDept").value.trim()||null,
       role, checklist_access: role==="admin"||$m("#psChk").checked, issues_view: role==="admin"||$m("#psIss").checked };
     if($m("#psZone")){ d.zone_location=$m("#psZone").value.trim()||null; d.line_location=$m("#psLine").value.trim()||null; }
+    const secs=$$(".psSec",m.el).filter(c=>c.checked).map(c=>c.value); d.checklist_sections = secs.length?secs:null;
     if(!name) return msg.textContent="Enter the name.";
     if(d.phone && !phoneOk(d.phone)) return msg.textContent="Phone number needs at least 10 digits (or leave it empty).";
     const btn=$m("#psSave"); btn.disabled=true; msg.textContent="";
@@ -1429,21 +1445,21 @@ function openPerson(u, kind, box){
 /* =====================================================================
    ZONE LEADER PERFORMANCE - Parameters & weightage (admin & managers)
    ===================================================================== */
-/* ----- Parameters & weightage + achieved score from the checklist ----- */
-/* source: "daily:<section>" = Daily rows of that checklist section, "weekly" = all Weekly rows, "daily:*" = all Daily rows */
-const PP={rows:[],deleted:[],month:"",leader:"__all",leaders:[],subs:[]};
+/* ----- Zone Leader Performance: Max. Weightage (fixed) + Weightage % from the checklist ----- */
+/* source: "daily:<section>" = Daily rows of that section, "weekly" = Weekly rows, "daily:*" = all Daily rows
+   perf_evals.scores = [{name, max, auto, score, overridden, remark}]  (one row per leader per month) */
+const PP={rows:[],orig:"",deleted:[],month:"",leader:"__all",leaders:[],subs:[],allSubs:[],evals:[],ev:{}};
 function monthNow(){ const d=new Date(); return d.getFullYear()+"-"+pad(d.getMonth()+1); }
 function monthEnd(m){ const [y,mo]=m.split("-").map(Number); const d=new Date(y,mo,0); return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate()); }
 function monthLabel(m){ const [y,mo]=m.split("-").map(Number); return new Date(y,mo-1,1).toLocaleDateString("en-GB",{month:"long",year:"numeric"}); }
+function checklistSections(){ return Array.from(new Set(S.tasks.filter(t=>t.frequency==="Daily").map(t=>t.department).filter(d=>d&&d!==NA_DEPT))).sort(deptSort); }
 function sourceOptions(){
-  const secs=Array.from(new Set(S.tasks.filter(t=>t.frequency==="Daily").map(t=>t.department).filter(d=>d&&d!==NA_DEPT))).sort(deptSort);
-  return [["","— not linked —"]].concat(secs.map(s=>["daily:"+s,"Daily: "+s]),[["daily:*","Daily: all rows"],["weekly","Weekly checklist (all rows)"]]);
+  return [["","— not linked —"]].concat(checklistSections().map(s=>["daily:"+s,"Daily: "+s]),[["daily:*","Daily: all rows"],["weekly","Weekly checklist (all rows)"]]);
 }
-/* Yes / No counts for one parameter from the chosen leader's checklists of the month */
-function perfCounts(source){
+function perfCounts(source, subs){
   const r={yes:0,no:0,na:0}; if(!source) return r;
   const taskDept={}; S.tasks.forEach(t=>taskDept[t.id]=t.department);
-  PP.subs.forEach(s=>(s.items||[]).forEach(it=>{
+  (subs||PP.subs).forEach(s=>(s.items||[]).forEach(it=>{
     let ok=false;
     if(source==="weekly") ok = s.frequency==="Weekly";
     else if(source==="daily:*") ok = s.frequency==="Daily";
@@ -1453,7 +1469,8 @@ function perfCounts(source){
   }));
   return r;
 }
-const achieved=(w,c)=> (c.yes+c.no)===0 ? null : Math.round(Number(w)*c.yes/(c.yes+c.no)*10)/10;
+const autoScore=(max,c)=> (c.yes+c.no)===0 ? null : Math.round(Number(max)*c.yes/(c.yes+c.no)*10)/10;
+const r1 = v => Math.round(v*10)/10;
 
 async function renderPerfParams(box){
   if(!PP.month) PP.month=monthNow();
@@ -1461,80 +1478,132 @@ async function renderPerfParams(box){
   try{
     if(!S.tasks.length) await reloadTasks();
     const [params, people]=await Promise.all([api.listPerfParams(), api.listProfiles()]);
-    PP.rows=params.sort((a,b)=>a.sno-b.sno).map(r=>({...r})); PP.deleted=[];
+    PP.rows=params.sort((a,b)=>a.sno-b.sno).map(r=>({...r})); PP.orig=JSON.stringify(PP.rows); PP.deleted=[];
     PP.leaders=people.filter(u=>u.role!=="admin" && u.checklist_access).sort((a,b)=>String(a.full_name).localeCompare(String(b.full_name)));
     if(PP.leader!=="__all" && !PP.leaders.some(l=>l.id===PP.leader)) PP.leader="__all";
   }catch(e){ box.innerHTML='<div class="empty msg err">Could not load: '+esc(e.message)+(/source|remarks|perf_/.test(e.message)?' Run the latest supabase-setup.sql in Supabase.':'')+'</div>'; return; }
-  await loadPerfSubs();
-  const srcOpts=sourceOptions();
+  await loadPerfMonth();
+  const adm=isAdmin(), srcOpts=sourceOptions();
   const draw=()=>{
+    const single=PP.leader!=="__all";
     const act=PP.rows.filter(r=>r.active!==false);
-    const sum=Math.round(act.reduce((a,r)=>a+(Number(r.weight)||0),0)*100)/100;
-    let tot=0, any=false; act.forEach(r=>{ const v=achieved(r.weight, perfCounts(r.source)); if(v!=null){ tot+=v; any=true; } }); tot=Math.round(tot*10)/10;
-    const who=PP.leader==="__all"?"all zone leaders (combined)":(PP.leaders.find(l=>l.id===PP.leader)||{}).full_name;
+    const maxSum=r1(act.reduce((a,r)=>a+(Number(r.max_weight??r.weight)||0),0));
+    const who=single?(PP.leaders.find(l=>l.id===PP.leader)||{}).full_name:"all zone leaders (combined)";
     const nD=PP.subs.filter(s=>s.frequency==="Daily").length, nW=PP.subs.filter(s=>s.frequency==="Weekly").length;
+    let total=0, any=false;
+    PP.single=single;
+    const cells=PP.rows.map(r=>{ const c=perfCounts(r.source), auto=autoScore(r.weight,c), e=PP.ev[r.name]||{};
+      const val = e.overridden ? e.score : auto; if(r.active!==false && val!=null){ total+=Number(val); any=true; } return {c,auto,e,val}; });
+    total=r1(total);
     box.innerHTML='<div class="toolbar wrapbar" style="padding:0 0 12px">'+
         '<label class="help">Month <input type="month" id="ppM" value="'+esc(PP.month)+'" style="width:auto"></label>'+
-        '<label class="help">Zone leader <select id="ppL" style="width:auto;min-width:220px"><option value="__all">All zone leaders (combined)</option>'+
+        '<label class="help">Zone leader <select id="ppL" style="width:auto;min-width:230px"><option value="__all">All zone leaders (combined)</option>'+
           PP.leaders.map(l=>'<option value="'+esc(l.id)+'"'+(PP.leader===l.id?' selected':'')+'>'+esc(l.full_name)+(l.department?' · '+esc(l.department):'')+'</option>').join("")+'</select></label>'+
         '<span class="grow"></span><span class="chip">'+esc(monthLabel(PP.month))+' · '+esc(who)+' · '+nD+' daily / '+nW+' weekly checklist(s)</span></div>'+
-      '<p class="help" style="margin-top:0"><b>Achieved</b> = Weightage × Yes ÷ (Yes + No) for the checklist rows linked to that parameter in the chosen month. NA rows are not counted. The weightages of the active parameters must add up to <b>100%</b>.</p>'+
-      '<div class="card"><div class="tbl-wrap"><table class="pp"><thead><tr><th>S. No.</th><th>Performance Parameters</th><th>Checklist section</th><th>Weightage (%)</th><th>Achieved (%)</th><th>Remarks</th><th>Active</th><th></th></tr></thead><tbody>'+
-      PP.rows.map((r,i)=>{ const c=perfCounts(r.source), a=achieved(r.weight,c), on=r.active!==false;
-        return '<tr data-i="'+i+'"'+(on?'':' class="inactive"')+'><td style="width:70px"><input type="number" class="ppN" min="1" value="'+esc(r.sno)+'"></td>'+
-        '<td style="min-width:200px"><input type="text" class="ppName" value="'+esc(r.name)+'"></td>'+
-        '<td style="min-width:200px"><select class="ppSrc">'+srcOpts.map(o=>'<option value="'+esc(o[0])+'"'+((r.source||"")===o[0]?' selected':'')+'>'+esc(o[1])+'</option>').join("")+
-          ((r.source&&!srcOpts.some(o=>o[0]===r.source))?'<option value="'+esc(r.source)+'" selected>'+esc(r.source)+'</option>':'')+'</select></td>'+
-        '<td style="width:110px"><input type="number" class="ppW" min="0" max="100" step="0.5" value="'+esc(Number(r.weight))+'"></td>'+
-        '<td class="nowrap" style="width:150px">'+(!on?'<span class="help">inactive</span>':a==null?'<span class="help">— no Yes/No rows</span>':'<span class="tot '+(a>=Number(r.weight)*0.8?'good':a>=Number(r.weight)*0.6?'mid':'low')+'">'+a+'</span> <span class="help">Yes '+c.yes+' / '+(c.yes+c.no)+'</span>')+'</td>'+
-        '<td style="min-width:220px"><input type="text" class="ppRm" value="'+esc(r.remarks||"")+'" placeholder="Note about this parameter"></td>'+
-        '<td style="width:60px;text-align:center"><input type="checkbox" class="ppA"'+(on?' checked':'')+'></td>'+
-        '<td style="width:84px"><button class="btn small danger" data-del>Delete</button></td></tr>'; }).join("")+
-      '<tr class="totrow"><td></td><td colspan="2" style="text-align:right"><b>Total</b></td><td><b class="tot '+(sum===100?'good':'low')+'" id="ppSum">'+sum+'%</b></td>'+
-        '<td><b class="tot '+(!any?'':tot>=80?'good':tot>=60?'mid':'low')+'">'+(any?tot+'%':'—')+'</b></td><td colspan="3"></td></tr>'+
-      '</tbody></table></div><div class="foot"><span class="msg" id="ppMsg"></span><button class="btn ghost" id="ppCsv">&#11015; Download CSV</button><button class="btn ghost" id="ppAdd">+ Add parameter</button><button class="btn" id="ppSave">Save</button></div></div>';
-    $("#ppM",box).onchange=async e=>{ PP.month=e.target.value||monthNow(); await loadPerfSubs(); draw(); };
-    $("#ppL",box).onchange=async e=>{ PP.leader=e.target.value; await loadPerfSubs(); draw(); };
-    $("#ppAdd",box).onclick=()=>{ PP.rows.push({sno:PP.rows.reduce((m,r)=>Math.max(m,+r.sno||0),0)+1,name:"",weight:0,active:true,source:"",remarks:""}); draw(); };
-    $("#ppCsv",box).onclick=()=>perfCsvAll();
-    $("#ppSave",box).onclick=async ()=>{
-      const msg=$("#ppMsg",box); const s=Math.round(PP.rows.filter(r=>r.active!==false).reduce((a,r)=>a+(Number(r.weight)||0),0)*100)/100;
-      if(PP.rows.some(r=>!String(r.name).trim())){ msg.className="msg err"; msg.textContent="Every parameter needs a name."; return; }
-      if(new Set(PP.rows.map(r=>String(r.name).trim().toLowerCase())).size!==PP.rows.length){ msg.className="msg err"; msg.textContent="Two parameters have the same name."; return; }
-      if(s!==100){ msg.className="msg err"; msg.textContent="The active weightages add up to "+s+"%. They must add up to 100%."; return; }
-      try{ await api.savePerfParams(PP.rows.map(r=>({id:r.id,sno:parseInt(r.sno,10)||1,name:String(r.name).trim(),weight:Number(r.weight)||0,active:r.active!==false,source:r.source||null,remarks:String(r.remarks||"").trim()||null})), PP.deleted);
-        toast("Parameters saved"); renderPerfParams(box); }
-      catch(e){ msg.className="msg err"; msg.textContent="Could not save: "+e.message; }
-    };
+      '<p class="help" style="margin-top:0"><b>Weightage %</b> is worked out from the checklist: Max. Weightage × Yes ÷ (Yes + No) for the linked rows in the chosen month (NA rows are not counted). '+
+        (single?'Admin and the Admin &amp; Civil Manager can change it; the checklist value stays shown underneath.':'Pick a zone leader to edit Weightage % and Remarks.')+
+        (adm?' Max. Weightage % is fixed by Admin and must add up to 100%.':'')+'</p>'+
+      '<div class="card"><div class="tbl-wrap"><table class="pp"><thead><tr><th>S. No.</th><th>Performance Parameters</th><th>Checklist section</th><th>Max. Weightage %</th><th>Weightage %</th><th>Remarks (Optional)</th>'+(adm?'<th>Active</th><th></th>':'')+'</tr></thead><tbody>'+
+      PP.rows.map((r,i)=>{ const on=r.active!==false, e=PP.ev[r.name]||{}; const wCell=perfWCell(r,i,single);
+        return '<tr data-i="'+i+'"'+(on?'':' class="inactive"')+'>'+
+          '<td style="width:66px">'+(adm?'<input type="number" class="ppN" min="1" value="'+esc(r.sno)+'">':esc(r.sno))+'</td>'+
+          '<td style="min-width:190px">'+(adm?'<input type="text" class="ppName" value="'+esc(r.name)+'">':'<b>'+esc(r.name)+'</b>')+'</td>'+
+          '<td style="min-width:190px">'+(adm?'<select class="ppSrc">'+srcOpts.map(o=>'<option value="'+esc(o[0])+'"'+((r.source||"")===o[0]?' selected':'')+'>'+esc(o[1])+'</option>').join("")+((r.source&&!srcOpts.some(o=>o[0]===r.source))?'<option value="'+esc(r.source)+'" selected>'+esc(r.source)+'</option>':'')+'</select>'
+                                              :esc((srcOpts.find(o=>o[0]===(r.source||""))||["",r.source||"—"])[1]))+'</td>'+
+          '<td style="width:110px">'+(adm?'<input type="number" class="ppW" min="0" max="100" step="0.5" value="'+esc(Number(r.weight))+'">':'<b>'+esc(Number(r.weight))+'</b>')+'</td>'+
+          '<td class="wcell" style="min-width:170px">'+wCell+'</td>'+
+          '<td style="min-width:200px">'+(single&&on?'<input type="text" class="ppRm" value="'+esc(e.remark||"")+'" placeholder="Optional">':'<span class="help">'+(single?'':'—')+'</span>')+'</td>'+
+          (adm?'<td style="width:56px;text-align:center"><input type="checkbox" class="ppA"'+(on?' checked':'')+'></td><td style="width:80px"><button class="btn small danger" data-del>Delete</button></td>':'')+'</tr>'; }).join("")+
+      '<tr class="totrow"><td></td><td colspan="2" style="text-align:right"><b>Total</b></td><td><b class="tot '+(maxSum===100?'good':'low')+'" id="ppSum">'+maxSum+'%</b></td>'+
+        '<td><b class="tot '+(!any?'':total>=80?'good':total>=60?'mid':'low')+'" id="ppTot">'+(any?total+'%':'—')+'</b></td><td'+(adm?' colspan="3"':'')+'>'+
+        (single&&PP.evRow?'<span class="help">Saved by '+esc(PP.evRow.evaluated_by_name||"—")+' · '+esc(fmtDT(PP.evRow.updated_at))+'</span>':'')+'</td></tr>'+
+      '</tbody></table></div><div class="foot"><span class="msg" id="ppMsg"></span><button class="btn ghost" id="ppCsv">&#11015; Download CSV</button>'+
+        (adm?'<button class="btn ghost" id="ppAdd">+ Add parameter</button>':'')+'<button class="btn" id="ppSave">Save</button></div></div>';
+    $("#ppM",box).onchange=async e=>{ PP.month=e.target.value||monthNow(); await loadPerfMonth(); draw(); };
+    $("#ppL",box).onchange=async e=>{ PP.leader=e.target.value; await loadPerfMonth(); draw(); };
+    if($("#ppAdd",box)) $("#ppAdd",box).onclick=()=>{ PP.rows.push({sno:PP.rows.reduce((m,r)=>Math.max(m,+r.sno||0),0)+1,name:"",weight:0,active:true,source:""}); draw(); };
+    $("#ppCsv",box).onclick=perfCsvAll;
+    $("#ppSave",box).onclick=()=>savePerf(box, draw);
   };
-  box.oninput=e=>{ const tr=e.target.closest("tr[data-i]"); if(!tr) return; const r=PP.rows[+tr.dataset.i];
+  PP.draw=draw;
+  box.oninput=e=>{ const tr=e.target.closest("tr[data-i]"); if(!tr) return; const i=+tr.dataset.i, r=PP.rows[i];
     if(e.target.classList.contains("ppN")) r.sno=e.target.value;
     if(e.target.classList.contains("ppName")) r.name=e.target.value;
-    if(e.target.classList.contains("ppRm")) r.remarks=e.target.value;
-    if(e.target.classList.contains("ppW")){ r.weight=e.target.value; const s=Math.round(PP.rows.filter(x=>x.active!==false).reduce((a,x)=>a+(Number(x.weight)||0),0)*100)/100; const el=$("#ppSum",box); el.textContent=s+"%"; el.className="tot "+(s===100?'good':'low'); } };
+    if(e.target.classList.contains("ppW")){ r.weight=e.target.value; const s=r1(PP.rows.filter(x=>x.active!==false).reduce((a,x)=>a+(Number(x.weight)||0),0)); const el=$("#ppSum",box); el.textContent=s+"%"; el.className="tot "+(s===100?'good':'low');
+      $(".wcell",tr).innerHTML=perfWCell(r,i,PP.single); updTotal(); }
+    if(e.target.classList.contains("ppV")){ const e2=PP.ev[r.name]||(PP.ev[r.name]={}); const v=e.target.value===""?null:r1(parseFloat(e.target.value));
+      const auto=autoScore(r.weight, perfCounts(r.source)); e2.overridden = v!==auto; e2.score=v; e.target.classList.toggle("edited", e2.overridden);
+      e.target.classList.toggle("over", v!=null && (v<0||v>Number(r.weight))); updTotal(); PP.evDirty=true; }
+    if(e.target.classList.contains("ppRm")){ (PP.ev[r.name]||(PP.ev[r.name]={})).remark=e.target.value; PP.evDirty=true; } };
+  const updTotal=()=>{ let t=0,a=false; PP.rows.forEach(r=>{ if(r.active===false) return; const e=PP.ev[r.name]||{}; const v=e.overridden?e.score:autoScore(r.weight,perfCounts(r.source)); if(v!=null){ t+=Number(v); a=true; } });
+    const el=$("#ppTot",box); if(el){ t=r1(t); el.textContent=a?t+"%":"—"; el.className="tot "+(!a?'':t>=80?'good':t>=60?'mid':'low'); } };
   box.onchange=e=>{ const tr=e.target.closest("tr[data-i]"); if(!tr) return; const r=PP.rows[+tr.dataset.i];
     if(e.target.classList.contains("ppA")){ r.active=e.target.checked; draw(); }
-    if(e.target.classList.contains("ppSrc")){ r.source=e.target.value; draw(); }
-    if(e.target.classList.contains("ppW")) draw(); };
-  box.onclick=async e=>{ if(!e.target.hasAttribute("data-del")) return; const i=+e.target.closest("tr").dataset.i; const r=PP.rows[i];
+    if(e.target.classList.contains("ppSrc")){ r.source=e.target.value; $(".wcell",tr).innerHTML=perfWCell(r,+tr.dataset.i,PP.single); updTotal(); } };
+  box.onclick=async e=>{
+    const rs=e.target.closest("[data-reset]"); if(rs){ e.preventDefault(); const r=PP.rows[+rs.dataset.reset]; const x=PP.ev[r.name]; if(x){ x.overridden=false; x.score=null; } PP.evDirty=true; draw(); return; }
+    if(!e.target.hasAttribute("data-del")) return; const i=+e.target.closest("tr").dataset.i; const r=PP.rows[i];
     if(await confirmBox("Delete the parameter “"+(r.name||"(empty)")+"”?","Delete",true)){ if(r.id) PP.deleted.push(r.id); PP.rows.splice(i,1); draw(); } };
   draw();
 }
-async function loadPerfSubs(){
-  try{ const all=await api.listSubmissions(PP.month+"-01", monthEnd(PP.month));
-    PP.allSubs=all; PP.subs = PP.leader==="__all" ? all.filter(s=>PP.leaders.some(l=>l.id===s.filled_by)) : all.filter(s=>s.filled_by===PP.leader); }
-  catch(e){ PP.allSubs=[]; PP.subs=[]; toast("Could not load checklists: "+e.message); }
+/* Weightage % cell for one parameter row */
+function perfWCell(r,i,single){
+  if(r.active===false) return '<span class="help">inactive</span>';
+  const c=perfCounts(r.source), auto=autoScore(r.weight,c), e=PP.ev[r.name]||{}, val=e.overridden?e.score:auto;
+  const autoTxt = auto==null ? 'No Yes/No rows' : 'From checklist: '+auto+' (Yes '+c.yes+' / '+(c.yes+c.no)+')';
+  return single
+    ? '<input type="number" class="ppV'+(e.overridden?' edited':'')+'" min="0" max="'+esc(r.weight)+'" step="0.5" value="'+esc(val??"")+'" placeholder="—" aria-label="Weightage % for '+esc(r.name)+'">'+
+      '<div class="help small">'+esc(autoTxt)+(e.overridden&&auto!=null?' · <a href="#" data-reset="'+i+'">use checklist value</a>':'')+'</div>'
+    : (val==null?'<span class="help">— no Yes/No rows</span>':'<span class="tot '+(val>=Number(r.weight)*0.8?'good':val>=Number(r.weight)*0.6?'mid':'low')+'">'+val+'</span> <span class="help">Yes '+c.yes+' / '+(c.yes+c.no)+'</span>');
 }
-/* CSV: every zone leader × parameter for the month */
+async function loadPerfMonth(){
+  PP.ev={}; PP.evRow=null; PP.evDirty=false;
+  try{
+    const [subs, evals]=await Promise.all([api.listSubmissions(PP.month+"-01", monthEnd(PP.month)), api.listPerfEvals(PP.month+"-01")]);
+    PP.allSubs=subs; PP.evals=evals;
+    PP.subs = PP.leader==="__all" ? subs.filter(s=>PP.leaders.some(l=>l.id===s.filled_by)) : subs.filter(s=>s.filled_by===PP.leader);
+    if(PP.leader!=="__all"){ PP.evRow=evals.find(e=>e.leader_id===PP.leader)||null;
+      (PP.evRow&&PP.evRow.scores||[]).forEach(s=>PP.ev[s.name]={overridden:!!s.overridden, score:s.overridden?s.score:null, remark:s.remark||""}); }
+  }catch(e){ PP.allSubs=[]; PP.subs=[]; PP.evals=[]; toast("Could not load: "+e.message); }
+}
+async function savePerf(box, draw){
+  const msg=$("#ppMsg",box); msg.className="msg err"; msg.textContent="";
+  const adm=isAdmin(), single=PP.leader!=="__all";
+  const paramsChanged = adm && (PP.deleted.length || JSON.stringify(PP.rows)!==PP.orig);
+  if(paramsChanged){
+    const s=r1(PP.rows.filter(r=>r.active!==false).reduce((a,r)=>a+(Number(r.weight)||0),0));
+    if(PP.rows.some(r=>!String(r.name).trim())) return msg.textContent="Every parameter needs a name.";
+    if(new Set(PP.rows.map(r=>String(r.name).trim().toLowerCase())).size!==PP.rows.length) return msg.textContent="Two parameters have the same name.";
+    if(s!==100) return msg.textContent="The active Max. Weightage values add up to "+s+"%. They must add up to 100%.";
+  }
+  if(single){
+    for(const r of PP.rows){ const e=PP.ev[r.name]; if(e&&e.overridden&&e.score!=null&&(e.score<0||e.score>Number(r.weight))) return msg.textContent="“"+r.name+"”: Weightage % can be at most "+r.weight+"."; }
+  }
+  if(!paramsChanged && !single){ toast("Nothing to save. Pick a zone leader to save their Weightage %."); return; }
+  try{
+    if(paramsChanged){ await api.savePerfParams(PP.rows.map(r=>({id:r.id,sno:parseInt(r.sno,10)||1,name:String(r.name).trim(),weight:Number(r.weight)||0,active:r.active!==false,source:r.source||null,remarks:r.remarks||null})), PP.deleted);
+      PP.rows=(await api.listPerfParams()).sort((a,b)=>a.sno-b.sno).map(r=>({...r})); PP.orig=JSON.stringify(PP.rows); PP.deleted=[]; }
+    if(single){
+      const l=PP.leaders.find(x=>x.id===PP.leader);
+      const scores=PP.rows.filter(r=>r.active!==false).map(r=>{ const e=PP.ev[r.name]||{}, auto=autoScore(r.weight,perfCounts(r.source));
+        const score=e.overridden?e.score:auto; return {name:r.name, max:Number(r.weight), auto, score, overridden:!!e.overridden, remark:(e.remark||"").trim()}; });
+      const total=r1(scores.reduce((a,s)=>a+(Number(s.score)||0),0));
+      await api.savePerfEval({month:PP.month+"-01", leader_id:l.id, leader_name:l.full_name, department:l.department||null, scores, total, remarks:null, evaluated_by_name:S.user.name});
+    }
+    toast(single?"Saved for "+((PP.leaders.find(x=>x.id===PP.leader)||{}).full_name||""):"Parameters saved");
+    await loadPerfMonth(); draw();
+  }catch(e){ msg.textContent="Could not save: "+e.message; }
+}
+/* CSV: every zone leader × parameter (Weightage % = edited value if saved, else from checklist) */
 function perfCsvAll(){
-  const act=PP.rows.filter(r=>r.active!==false); const keep=PP.subs;
-  const rows=PP.leaders.map(l=>{ PP.subs=(PP.allSubs||[]).filter(s=>s.filled_by===l.id);
-    const vals=act.map(r=>achieved(r.weight, perfCounts(r.source)));
-    const tot=vals.some(v=>v!=null)?Math.round(vals.reduce((a,v)=>a+(v||0),0)*10)/10:"";
-    return [monthLabel(PP.month), l.full_name, l.department||"", PP.subs.filter(s=>s.frequency==="Daily").length, PP.subs.filter(s=>s.frequency==="Weekly").length].concat(vals.map(v=>v??""),[tot]); });
-  PP.subs=keep;
+  const act=PP.rows.filter(r=>r.active!==false);
+  const rows=PP.leaders.map(l=>{ const subs=PP.allSubs.filter(s=>s.filled_by===l.id); const ev=PP.evals.find(e=>e.leader_id===l.id); const sv={}; (ev&&ev.scores||[]).forEach(s=>sv[s.name]=s);
+    const vals=act.map(r=>{ const s=sv[r.name]; return s&&s.overridden ? s.score : autoScore(r.weight, perfCounts(r.source, subs)); });
+    const rem=act.map(r=>(sv[r.name]&&sv[r.name].remark)||"").filter(Boolean).join(" | ");
+    const tot=vals.some(v=>v!=null)?r1(vals.reduce((a,v)=>a+(Number(v)||0),0)):"";
+    return [monthLabel(PP.month), l.full_name, l.department||"", subs.filter(s=>s.frequency==="Daily").length, subs.filter(s=>s.frequency==="Weekly").length].concat(vals.map(v=>v??""),[tot, rem, ev?ev.evaluated_by_name:"" ]); });
   saveCsv("zone-leader-performance_"+PP.month+".csv",
-    ["Month","Zone leader","Department","Daily checklists","Weekly checklists"].concat(act.map(r=>r.name+" ("+r.weight+"%)"),["Total achieved (%)"]), rows);
+    ["Month","Zone leader","Department","Daily checklists","Weekly checklists"].concat(act.map(r=>r.name+" (max "+r.weight+"%)"),["Total Weightage %","Remarks","Saved by"]), rows);
 }
 
 boot();
