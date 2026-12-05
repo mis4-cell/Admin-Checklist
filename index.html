@@ -1521,7 +1521,8 @@ async function renderPerfParams(box){
     const [params, people]=await Promise.all([api.listPerfParams(), api.listProfiles()]);
     PP.rows=params.sort((a,b)=>a.sno-b.sno).map(r=>({...r})); PP.orig=JSON.stringify(PP.rows); PP.deleted=[];
     PP.leaders=people.filter(u=>u.role!=="admin" && u.checklist_access).sort((a,b)=>String(a.full_name).localeCompare(String(b.full_name)));
-    if(PP.leader!=="__all" && !PP.leaders.some(l=>l.id===PP.leader)) PP.leader="__all";
+    // always show one zone leader, so Weightage % and Remarks can be edited
+    if(!PP.leaders.some(l=>l.id===PP.leader)) PP.leader = PP.leaders.length ? PP.leaders[0].id : "__all";
   }catch(e){ box.innerHTML='<div class="empty msg err">Could not load: '+esc(e.message)+(/source|remarks|perf_/.test(e.message)?' Run the latest supabase-setup.sql in Supabase.':'')+'</div>'; return; }
   await loadPerfMonth();
   const adm=isAdmin(), srcOpts=sourceOptions();
@@ -1538,11 +1539,11 @@ async function renderPerfParams(box){
     total=r1(total);
     box.innerHTML='<div class="toolbar wrapbar" style="padding:0 0 12px">'+
         '<label class="help">Month <input type="month" id="ppM" value="'+esc(PP.month)+'" style="width:auto"></label>'+
-        '<label class="help">Zone leader <select id="ppL" style="width:auto;min-width:230px"><option value="__all">All zone leaders (combined)</option>'+
+        '<label class="help">Zone leader <select id="ppL" style="width:auto;min-width:230px">'+(PP.leaders.length?'':'<option value="__all">No zone leaders yet</option>')+
           PP.leaders.map(l=>'<option value="'+esc(l.id)+'"'+(PP.leader===l.id?' selected':'')+'>'+esc(l.full_name)+(l.department?' · '+esc(l.department):'')+'</option>').join("")+'</select></label>'+
         '<span class="grow"></span><span class="chip">'+esc(monthLabel(PP.month))+' · '+esc(who)+' · '+nD+' daily / '+nW+' weekly checklist(s)</span></div>'+
       '<p class="help" style="margin-top:0"><b>Weightage %</b> is worked out from the checklist: Max. Weightage × Yes ÷ (Yes + No) for the linked rows in the chosen month (NA rows are not counted). '+
-        (single?'Admin and the Admin &amp; Civil Manager can change it; the checklist value stays shown underneath.':'Pick a zone leader to edit Weightage % and Remarks.')+
+        (single?'Admin and the Admin &amp; Civil Manager can type or change it; the checklist value stays shown underneath.':'Add zone leaders (people with Checklist access) to start.')+
         (adm?' Max. Weightage % is fixed by Admin and must add up to 100%.':'')+'</p>'+
       '<div class="card"><div class="tbl-wrap"><table class="pp"><thead><tr><th>S. No.</th><th>Performance Parameters</th><th>Checklist section</th><th>Max. Weightage %</th><th>Weightage %</th><th>Remarks (Optional)</th>'+(adm?'<th>Active</th><th></th>':'')+'</tr></thead><tbody>'+
       PP.rows.map((r,i)=>{ const on=r.active!==false, e=PP.ev[r.name]||{}; const wCell=perfWCell(r,i,single);
