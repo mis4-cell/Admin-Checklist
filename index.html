@@ -124,6 +124,14 @@
   .big-body{padding:14px 16px 18px}
   .big-body .card{box-shadow:none}
   .switch-link{margin-top:14px;text-align:center;font-size:14px}
+  table.perf th.pc,table.perf td.pc{text-align:center}
+  table.perf th.pc{min-width:96px;font-size:11px;line-height:1.3}
+  table.perf .wt{font-weight:600;color:var(--muted);text-transform:none;letter-spacing:0}
+  .pfS{width:74px!important;text-align:center}
+  .pfS.over{border-color:var(--bad)!important;background:var(--warn-bg)}
+  .tot{display:inline-block;min-width:46px;padding:3px 8px;border-radius:20px;font-weight:800}
+  .tot.good{background:#e2f2e7;color:#226640}.tot.mid{background:#fff1cc;color:#7a5a00}.tot.low{background:#fdecea;color:#a23224}
+  tr.dirty td{background:#fff8e6!important}
   .switch-link a{color:var(--accent-dark);font-weight:700;cursor:pointer;text-decoration:underline}
   @media (prefers-reduced-motion:reduce){.mcard{transition:none}.mcard:hover{transform:none}}
   .uActs{white-space:nowrap}
@@ -286,23 +294,27 @@ function confirmBox(message, okText="Yes", danger=false){
    Data layer - DEMO (browser storage)
    ===================================================================== */
 const demoStore = (function(){
-  const KEY="zlc_demo_v4"; let mem=null;
+  const KEY="zlc_demo_v5"; let mem=null;
   const SEED_TASKS=[[1, "Floor is clean and free from dust, oil and waste.", "Housekeeping & 5S", "Daily"], [2, "All materials are properly arranged in designated locations.", "Housekeeping & 5S", "Daily"], [3, "Walkways and passages are free from obstructions.", "Housekeeping & 5S", "Daily"], [4, "Scrap and rejected materials are kept in designated areas.", "Housekeeping & 5S", "Daily"], [5, "Dustbins are available and waste segregation is followed.", "Housekeeping & 5S", "Daily"], [6, "Tools and equipment are properly arranged.", "Housekeeping & 5S", "Daily"], [7, "No unwanted material is lying in the working area.", "Housekeeping & 5S", "Daily"], [8, "Employees are wearing required PPE.", "Safety & Security", "Daily"], [9, "Fire extinguishers are accessible and not blocked.", "Safety & Security", "Daily"], [10, "Emergency exits and fire access routes are clear.", "Safety & Security", "Daily"], [11, "Electrical panels are accessible and properly covered.", "Safety & Security", "Daily"], [12, "No unsafe electrical wiring or loose cables.", "Safety & Security", "Daily"], [13, "Machine safety guards are properly installed.", "Safety & Security", "Daily"], [14, "No oil leakage or slippery surfaces.", "Safety & Security", "Daily"], [15, "Safety signboards and floor markings are visible.", "Safety & Security", "Daily"], [16, "Unsafe acts and conditions are reported immediately.", "Safety & Security", "Daily"], [17, "Raw materials are stored at designated locations.", "Material Management", "Daily"], [18, "Finished goods are properly stacked.", "Material Management", "Daily"], [19, "Material movement routes are clear.", "Material Management", "Daily"], [20, "Forklifts and material handling equipment are used safely.", "Material Management", "Daily"], [21, "No material is kept in emergency access areas.", "Material Management", "Daily"], [22, "Glass, fragile and sensitive materials are handled carefully.", "Material Management", "Daily"], [23, "Employees are present as per approved manpower.", "Manpower & Discipline", "Daily"], [24, "Employees are following shift timings.", "Manpower & Discipline", "Daily"], [25, "No unauthorized manpower deployment.", "Manpower & Discipline", "Daily"], [26, "Employees are following workplace discipline.", "Manpower & Discipline", "Daily"], [27, "Drinking water and washroom facilities are maintained.", "Manpower & Discipline", "Daily"], [28, "Any employee safety or welfare issue is reported.", "Manpower & Discipline", "Daily"], [29, "Lights and ventilation are working properly.", "Facility & Maintenance", "Daily"], [30, "Fans and ACs are functioning properly, wherever provided.", "Facility & Maintenance", "Daily"], [31, "No water leakage or drainage blockage.", "Facility & Maintenance", "Daily"], [32, "Doors, shutters and windows are in good condition.", "Facility & Maintenance", "Daily"], [33, "Any civil or maintenance issue is reported.", "Facility & Maintenance", "Daily"], [34, "Pantry and drinking water areas are clean.", "General Administration", "Daily"], [35, "Washrooms are clean and hygienic.", "General Administration", "Daily"], [36, "No unauthorized parking or vehicle movement.", "General Administration", "Daily"], [37, "Company assets are properly maintained.", "General Administration", "Daily"], [38, "All observations are communicated to the concerned department.", "General Administration", "Daily"], [1, "Review overall 5S implementation.", "Not assigned", "Weekly"], [2, "Check housekeeping manpower deployment.", "Not assigned", "Weekly"], [3, "Review pending maintenance complaints.", "Not assigned", "Weekly"], [4, "Check fire safety arrangements.", "Not assigned", "Weekly"], [5, "Review scrap and waste disposal.", "Not assigned", "Weekly"], [6, "Check material stacking and storage practices.", "Not assigned", "Weekly"], [7, "Review safety observations and corrective actions.", "Not assigned", "Weekly"], [8, "Identify unnecessary material and equipment.", "Not assigned", "Weekly"], [9, "Check workplace discipline and employee facilities.", "Not assigned", "Weekly"], [10, "Submit weekly zone inspection report to Admin/HOD.", "Not assigned", "Weekly"]];
   function seed(){
     let id=1;
     const t=SEED_TASKS.map(x=>({id:id++,task_no:x[0],description:x[1],department:x[2],frequency:x[3],active:true}));
     return {
       users:[
-        {id:"u-admin",email:"admin@sunstarforge.com",password:"Admin@123",full_name:"Admin",role:"admin",checklist_access:true,phone:"9800000001",department:"Administration"},
+        {id:"u-admin",email:"admin@sunstarforge.com",password:"Admin@123",full_name:"Admin",role:"admin",checklist_access:true,issues_view:true,phone:"9800000001",department:"Administration"},
         {id:"u-manager",email:"manager@sunstarforge.com",password:"manager123",full_name:"Manager",role:"manager",checklist_access:false,phone:"9800000002",department:"Admin & Civil"},
-        {id:"u-leader",email:"leader@sunstarforge.com",password:"leader123",full_name:"Leader",role:"employee",checklist_access:true,phone:"9800000003",department:"Production"},
+        {id:"u-leader",email:"leader@sunstarforge.com",password:"leader123",full_name:"Leader",role:"employee",checklist_access:true,issues_view:true,phone:"9800000003",department:"Production"},
+        {id:"u-zl1",email:"sumit@sunstarforge.com",password:"291",full_name:"Sumit",role:"employee",checklist_access:true,phone:"9873600961",department:"Forging"},
+        {id:"u-zl2",email:"pankaj@sunstarforge.com",password:"1837",full_name:"Pankaj",role:"employee",checklist_access:true,phone:"9319445009",department:"Store"},
         {id:"u-emp",email:"employee@sunstarforge.com",password:"employee123",full_name:"Employee",role:"employee",checklist_access:false,phone:"9800000004",department:"Stores"}
       ],
       tasks:t, nextTaskId:id, submissions:[], session:null, nextIssueId:3,
       issues:[
         {id:1,created_at:new Date(Date.now()-2*864e5).toISOString(),created_by:"u-emp",employee_name:"Employee",phone:"9800000004",department:"Stores",problem:"Tube light not working near rack B (sample)",image_path:null,urgency:"Medium",tat_admin:"1 day",tat_civil:null,expected_date:null,actual_date:null,status:"In Progress",remarks:"Electrician informed",updated_at:new Date(Date.now()-864e5).toISOString(),updated_by_name:"Manager"},
         {id:2,created_at:new Date(Date.now()-3600e3).toISOString(),created_by:"u-leader",employee_name:"Leader",phone:"9800000003",department:"Production",problem:"Water leakage from roof near gate 2 (sample)",image_path:null,urgency:"High",tat_admin:null,tat_civil:null,expected_date:null,actual_date:null,status:"Pending",remarks:null,updated_at:null,updated_by_name:null}
-      ], images:{}
+      ], images:{},
+      nextParamId:8, perfEvals:[],
+      perfParams:[["Housekeeping & 5S",20],["Safety Compliance",25],["Material Management",15],["Manpower Discipline",10],["Maintenance & Facility Management",10],["Corrective Action Closure",10],["Reporting & Coordination",10]].map((x,i)=>({id:i+1,sno:i+1,name:x[0],weight:x[1],active:true}))
     };
   }
   function load(){
@@ -318,7 +330,7 @@ const demoApi = {
   async init(){},
   async currentUser(){
     const db=demoStore.db; const u=db.users.find(x=>x.id===db.session);
-    return (u && u.active!==false) ? {id:u.id,email:u.email,name:u.full_name,role:u.role,checklist_access:!!u.checklist_access,phone:u.phone||"",department:u.department||""} : null;
+    return (u && u.active!==false) ? {id:u.id,email:u.email,name:u.full_name,role:u.role,checklist_access:!!u.checklist_access,issues_view:!!u.issues_view,phone:u.phone||"",department:u.department||""} : null;
   },
   async signIn(email,pw){
     const db=demoStore.db; const u=db.users.find(x=>x.email.toLowerCase()===email.toLowerCase().trim() && x.password===pw);
@@ -360,7 +372,7 @@ const demoApi = {
     Object.assign(s,patch,{updated_at:new Date().toISOString()}); demoStore.save();
   },
   async deleteSubmission(id){ const db=demoStore.db; db.submissions=db.submissions.filter(s=>s.id!==id); demoStore.save(); },
-  async listProfiles(){ return demoStore.db.users.map(u=>({id:u.id,email:u.email,full_name:u.full_name,role:u.role,active:u.active!==false,checklist_access:!!u.checklist_access,phone:u.phone||"",department:u.department||""})); },
+  async listProfiles(){ return demoStore.db.users.map(u=>({id:u.id,email:u.email,full_name:u.full_name,role:u.role,active:u.active!==false,checklist_access:!!u.checklist_access,issues_view:!!u.issues_view,phone:u.phone||"",department:u.department||""})); },
   async register({name,phone,department,password}){
     const db=demoStore.db, email=toEmail(name);
     if(db.users.some(u=>u.email===email)) throw new Error("This name is already registered. If it is you, sign in. Otherwise add your surname or a number (e.g. "+name+" 2).");
@@ -383,14 +395,21 @@ const demoApi = {
     const db=demoStore.db; const u={id:uid(),email:email.trim().toLowerCase(),password:pw,full_name:name,role:"admin",active:true};
     db.users.push(u); db.session=u.id; demoStore.save();
   },
-  async createUser({name,email,password,role,phone,department,checklist_access}){
+  async createUser({name,email,password,role,phone,department,checklist_access,issues_view}){
     const db=demoStore.db; email=email.trim().toLowerCase();
     if(db.users.some(u=>u.email===email)) throw new Error("This name is already registered. Add a surname or a number.");
-    db.users.push({id:uid(),email,password,full_name:name,role,active:true,phone,department,checklist_access}); demoStore.save();
+    db.users.push({id:uid(),email,password,full_name:name,role,active:true,phone,department,checklist_access,issues_view}); demoStore.save();
   },
   async setPassword(id,pw){ demoStore.db.users.find(u=>u.id===id).password=pw; demoStore.save(); },
   async setActive(id,on){ demoStore.db.users.find(u=>u.id===id).active=on; demoStore.save(); },
   async deleteUser(id){ const db=demoStore.db; db.users=db.users.filter(u=>u.id!==id); demoStore.save(); },
+  async listPerfParams(){ return JSON.parse(JSON.stringify(demoStore.db.perfParams)); },
+  async savePerfParams(rows,deleted){ const db=demoStore.db; db.perfParams=db.perfParams.filter(p=>!deleted.includes(p.id));
+    rows.forEach(r=>{ if(r.id){ Object.assign(db.perfParams.find(p=>p.id===r.id),r); } else db.perfParams.push({...r,id:db.nextParamId++}); }); demoStore.save(); },
+  async listPerfEvals(month){ return JSON.parse(JSON.stringify(demoStore.db.perfEvals.filter(e=>e.month===month))); },
+  async savePerfEval(row){ const db=demoStore.db; const now=new Date().toISOString(); const e=db.perfEvals.find(x=>x.leader_id===row.leader_id&&x.month===row.month);
+    if(e) Object.assign(e,row,{updated_at:now}); else db.perfEvals.push({...row,id:uid(),created_at:now,updated_at:now}); demoStore.save(); },
+  async deletePerfEval(id){ const db=demoStore.db; db.perfEvals=db.perfEvals.filter(e=>e.id!==id); demoStore.save(); },
   async setLogin(id,email){ const db=demoStore.db; if(db.users.some(u=>u.email===email&&u.id!==id)) throw new Error("This sign-in name is already used by someone else.");
     db.users.find(u=>u.id===id).email=email; demoStore.save(); }
 };
@@ -429,7 +448,7 @@ const liveApi = {
     if(r.error){ await sb.auth.signOut(); throw new Error("Could not read your profile ("+r.error.message+"). Run supabase-setup.sql again in Supabase, then sign in again."); }
     const p=r.data;
     if(!p || p.active===false){ await sb.auth.signOut(); throw new Error(p ? "Your account is disabled. Please contact the admin." : "Your account is not set up. Please contact the admin."); }
-    return {id:u.id,email:u.email,name:p.full_name||u.email,role:p.role||"employee",checklist_access:!!p.checklist_access,phone:p.phone||"",department:p.department||""};
+    return {id:u.id,email:u.email,name:p.full_name||u.email,role:p.role||"employee",checklist_access:!!p.checklist_access,issues_view:!!p.issues_view,phone:p.phone||"",department:p.department||""};
   },
   async signIn(email,pw){
     const {error}=await sb.auth.signInWithPassword({email:email.trim(),password:pw});
@@ -470,9 +489,9 @@ const liveApi = {
   async updateIssue(id,patch){ chk(await sb.from("issues").update({...patch, updated_at:new Date().toISOString(), updated_by_name:S.user.name}).eq("id",id)); },
   async deleteIssue(issue){ chk(await sb.from("issues").delete().eq("id",issue.id)); if(issue.image_path) await sb.storage.from("issue-images").remove([issue.image_path]); },
   async issueImageUrl(path){ const r=await sb.storage.from("issue-images").createSignedUrl(path, 3600); if(r.error) throw new Error(r.error.message); return r.data.signedUrl; },
-  async createUser({name,email,password,role,phone,department,checklist_access}){
+  async createUser({name,email,password,role,phone,department,checklist_access,issues_view}){
     email=email.trim().toLowerCase();
-    chk(await sb.from("allowed_users").upsert({email,full_name:name,role,phone:phone||null,department:department||null,checklist_access:!!checklist_access}));
+    chk(await sb.from("allowed_users").upsert({email,full_name:name,role,phone:phone||null,department:department||null,checklist_access:!!checklist_access,issues_view:!!issues_view}));
     // A separate, throw-away connection creates the account so the admin stays signed in.
     const tmp=window.supabase.createClient(CFG.SUPABASE_URL.trim(), CFG.SUPABASE_ANON_KEY.trim(),
       {auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false,storageKey:"zlc-tmp-"+Date.now()}});
@@ -485,6 +504,16 @@ const liveApi = {
   async setPassword(id,pw){ chk(await sb.rpc("admin_set_password",{target:id,new_password:pw})); },
   async setActive(id,on){ chk(await sb.rpc("admin_set_active",{target:id,make_active:on})); },
   async deleteUser(id){ chk(await sb.rpc("admin_delete_user",{target:id})); },
+  async listPerfParams(){ return chk(await sb.from("perf_params").select("*").order("sno")); },
+  async savePerfParams(rows,deleted){
+    if(deleted.length) chk(await sb.from("perf_params").delete().in("id",deleted));
+    const old=rows.filter(r=>r.id), add=rows.filter(r=>!r.id).map(({id,...r})=>r);
+    if(old.length) chk(await sb.from("perf_params").upsert(old));
+    if(add.length) chk(await sb.from("perf_params").insert(add));
+  },
+  async listPerfEvals(month){ return chk(await sb.from("perf_evals").select("*").eq("month",month)); },
+  async savePerfEval(row){ chk(await sb.from("perf_evals").upsert({...row, updated_at:new Date().toISOString()},{onConflict:"leader_id,month"})); },
+  async deletePerfEval(id){ chk(await sb.from("perf_evals").delete().eq("id",id)); },
   async setLogin(id,email){ const r=await sb.rpc("admin_set_login",{target:id,new_email:email});
     if(r.error){ if(/function .*admin_set_login|schema cache/i.test(r.error.message)) throw new Error("Run the latest supabase-setup.sql in Supabase first."); throw new Error(r.error.message); } },
   async signOut(){ await sb.auth.signOut(); },
@@ -523,6 +552,7 @@ const S = {
 };
 const isAdmin = () => !!S.user && S.user.role==="admin";
 const isStaff = () => !!S.user && (S.user.role==="admin" || S.user.role==="manager");
+const canViewIssues = () => !!S.user && (S.user.role==="admin" || !!S.user.issues_view);
 const hasChecklist = () => !!S.user && (S.user.role==="admin" || !!S.user.checklist_access);
 const ROLE_PILL = {admin:"ADMIN", manager:"MANAGER", employee:"EMPLOYEE"};
 
@@ -1012,7 +1042,8 @@ function openBig(title, tabs){
     '<button class="btn ghost small" data-close>&#10005; Close</button></div><div class="body big-body"></div></div>';
   $("#modalRoot").appendChild(bg);
   const body=$(".big-body",bg); let cur=tabs[0];
-  const leaveOk=async ()=>{ if(cur.key==="tasks" && MT.dirty){ if(!(await confirmBox("You have unsaved task changes. Leave without saving?","Leave",true))) return false; MT.dirty=false; } return true; };
+  const leaveOk=async ()=>{ if(cur.key==="perf" && Object.keys(PF.edits).length){ if(!(await confirmBox("You have unsaved scores. Leave without saving?","Leave",true))) return false; PF.edits={}; }
+    if(cur.key==="tasks" && MT.dirty){ if(!(await confirmBox("You have unsaved task changes. Leave without saving?","Leave",true))) return false; MT.dirty=false; } return true; };
   const show=t=>{ cur=t; body.innerHTML=""; $$("[data-tabs] button",bg).forEach(b=>b.classList.toggle("on",b.dataset.k===t.key)); t.render(body); };
   $("[data-close]",bg).onclick=async ()=>{ if(await leaveOk()){ bg.remove(); if(S.view==="master") renderMaster(); } };
   const seg=$("[data-tabs]",bg); if(seg) seg.onclick=async e=>{ const k=e.target.dataset.k; if(!k||k===cur.key) return; if(await leaveOk()) show(tabs.find(t=>t.key===k)); };
@@ -1036,10 +1067,10 @@ async function renderIssues(){
       '<div class="field"><label for="isUrg">Work Urgency <span class="req">*</span></label><select id="isUrg"><option value="">Select…</option>'+URGENCY.map(x=>'<option>'+x+'</option>').join("")+'</select></div>'+
     '</div>'+
     '<div class="field"><label for="isProb">Any Problem <span class="req">*</span></label><textarea id="isProb" rows="3" placeholder="Describe the problem and where it is"></textarea></div>'+
-    '<div class="field"><label for="isImg">Any Image of the Problem (optional)</label><input type="file" id="isImg" accept="image/*"><div id="isPrev" class="prev"></div></div>'+
+    '<div class="field" id="isImgField"><label for="isImg">Attachment (photo of the problem) <span class="req">*</span></label><input type="file" id="isImg" accept="image/*"><div id="isPrev" class="prev"></div></div>'+
     '<div class="foot" style="padding:4px 0 0"><span class="msg" id="isMsg"></span><button class="btn" type="submit" id="isBtn">Submit issue</button></div>'+
     '</form></div>'+
-    '<div class="card"><div class="toolbar"><b>My issues</b><span class="grow"></span><button class="btn ghost small" id="isRefresh">Refresh</button></div><div id="myIssues"><div class="empty">Loading…</div></div></div>';
+    (canViewIssues() ? '<div class="card"><div class="toolbar"><b>My issues</b><span class="grow"></span><button class="btn ghost small" id="isRefresh">Refresh</button></div><div id="myIssues"><div class="empty">Loading…</div></div></div>' : '');
 
   let blob=null;
   $("#isImg").onchange=async e=>{
@@ -1048,9 +1079,10 @@ async function renderIssues(){
     try{ blob=await compressImage(f, DEMO?800:1280, DEMO?0.6:0.72); const url=URL.createObjectURL(blob);
       $("#isPrev").innerHTML='<img src="'+url+'" alt="Selected photo"><button type="button" class="btn ghost small" id="isImgX">Remove photo</button>';
       $("#isImgX").onclick=()=>{ blob=null; $("#isImg").value=""; $("#isPrev").innerHTML=""; };
+      $("#isImgField").classList.remove("bad");
     }catch(err){ $("#isImg").value=""; toast(err.message); }
   };
-  $("#isRefresh").onclick=loadMyIssues;
+  if($("#isRefresh")) $("#isRefresh").onclick=loadMyIssues;
   $("#isForm").addEventListener("submit", async e=>{
     e.preventDefault(); const msg=$("#isMsg");
     const v={ employee_name:$("#isName").value.trim(), phone:$("#isPhone").value.trim()||null, department:$("#isDept").value.trim(),
@@ -1061,12 +1093,14 @@ async function renderIssues(){
     if(!v.department) bad.push("isDept");
     if(!v.urgency) bad.push("isUrg");
     if(!v.problem) bad.push("isProb");
-    ["isName","isPhone","isDept","isUrg","isProb"].forEach(id=>$("#"+id).closest(".field").classList.toggle("bad",bad.includes(id)));
-    if(bad.length){ msg.className="msg err"; msg.textContent=bad.includes("isPhone")&&bad.length===1?"Enter a valid phone number (at least 10 digits).":"Please fill the fields marked in red."; $("#"+bad[0]).focus(); return; }
+    if(!blob) bad.push("isImg");
+    ["isName","isPhone","isDept","isUrg","isProb","isImg"].forEach(id=>$("#"+id).closest(".field").classList.toggle("bad",bad.includes(id)));
+    if(bad.length){ msg.className="msg err"; msg.textContent=bad.length===1&&bad[0]==="isImg"?"Please attach a photo of the problem.":bad.includes("isPhone")&&bad.length===1?"Enter a valid phone number (at least 10 digits).":"Please fill the fields marked in red."; $("#"+bad[0]).focus(); return; }
     const b=$("#isBtn"); b.disabled=true; msg.className="msg"; msg.textContent=blob?"Uploading photo…":"Saving…";
     try{
       await api.createIssue(v, blob);
       msg.className="msg ok"; msg.textContent="Issue submitted. The Admin & Civil team will update its status.";
+      if(!canViewIssues()) toast("Issue submitted. Thank you!");
       $("#isProb").value=""; $("#isUrg").value=""; $("#isImg").value=""; $("#isPrev").innerHTML=""; blob=null;
       toast("Issue submitted"); loadMyIssues();
     }catch(err){ msg.className="msg err"; msg.textContent="Could not submit: "+err.message; }
@@ -1075,7 +1109,7 @@ async function renderIssues(){
   loadMyIssues();
 }
 async function loadMyIssues(){
-  const box=$("#myIssues"); if(!box) return;
+  const box=$("#myIssues"); if(!box || !canViewIssues()) return;
   let list=[]; try{ list=await api.listIssues(true); }catch(e){ box.innerHTML='<div class="empty msg err">Could not load: '+esc(e.message)+'</div>'; return; }
   const dl=$("#isDeptList"); if(dl){ const ds=new Set(list.map(i=>i.department).concat(S.user.department?[S.user.department]:[]).filter(Boolean)); dl.innerHTML=Array.from(ds).map(d=>'<option value="'+esc(d)+'">').join(""); }
   if(!list.length){ box.innerHTML='<div class="empty">You have not raised any issues yet.</div>'; return; }
@@ -1094,6 +1128,7 @@ async function loadMyIssues(){
 const ICONS={
   checklist:'<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 3v2h6V3M8.5 11l2 2 4-4M8.5 17h7"/></svg>',
   issues:'<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.4-.6-.6-2.4z"/></svg>',
+  perf:'<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>',
   users:'<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.5 3.4-5.5 6.5-5.5s5.7 2 6.5 5.5M16 4.5a3.5 3.5 0 0 1 0 7M18.5 14.8c1.6.8 2.7 2.6 3 5.2"/></svg>'
 };
 async function renderMaster(){
@@ -1101,16 +1136,19 @@ async function renderMaster(){
   box.innerHTML='<div class="page-head"><h2>Master</h2></div><div class="master-grid">'+
     '<button class="mcard" data-m="checklist"><span class="mi">'+ICONS.checklist+'</span><b>Manage Checklist</b><span class="help">'+(isAdmin()?'See every submitted checklist, edit records and the checklist tasks.':'See every submitted checklist.')+'</span><span class="mcount" id="mcC"></span></button>'+
     '<button class="mcard" data-m="issues"><span class="mi">'+ICONS.issues+'</span><b>Manage Issues</b><span class="help">See every Admin &amp; Civil issue and update TAT, dates, status and remarks.</span><span class="mcount" id="mcI"></span></button>'+
+    '<button class="mcard" data-m="perf"><span class="mi">'+ICONS.perf+'</span><b>Zone Leader Performance (Monthly)</b><span class="help">Score each zone leader every month on the performance parameters and their weightage %.</span><span class="mcount" id="mcP"></span></button>'+
     (isAdmin()?'<button class="mcard" data-m="users"><span class="mi">'+ICONS.users+'</span><b>Manage Users</b><span class="help">Add people, set Admin / Manager / Employee, give Checklist access, reset passwords.</span><span class="mcount" id="mcU"></span></button>':'')+
     '</div>';
   box.querySelector(".master-grid").onclick=e=>{ const c=e.target.closest(".mcard"); if(!c) return; openMaster(c.dataset.m); };
   try{ const l=await api.listIssues(false); const open=l.filter(i=>i.status!=="Completed").length; $("#mcI").textContent=l.length+" issue(s) · "+open+" open"; }catch(e){}
   try{ const s=await api.listSubmissions(todayStr(),todayStr()); $("#mcC").textContent=s.length+" checklist(s) submitted today"; }catch(e){}
+  try{ const ev=await api.listPerfEvals(monthNow()+"-01"); $("#mcP").textContent=ev.length+" evaluated in "+monthLabel(monthNow()); }catch(e){}
   if(isAdmin()) try{ const p=await api.listProfiles(); $("#mcU").textContent=p.length+" user(s) · "+p.filter(x=>x.role==="admin"||x.checklist_access).length+" with checklist"; }catch(e){}
 }
 function openMaster(which){
   if(which==="checklist") openBig("Manage Checklist", [{key:"records",label:"Submitted checklists",render:renderRecords}].concat(isAdmin()?[{key:"tasks",label:"Checklist tasks",render:renderTasks}]:[]));
   if(which==="issues") openBig("Manage Issues", [{key:"issues",label:"Issues",render:renderManageIssues}]);
+  if(which==="perf") openBig("Zone Leader Performance Evaluation (Monthly)", [{key:"perf",label:"Monthly evaluation",render:renderPerf},{key:"params",label:"Parameters & weightage",render:renderPerfParams}]);
   if(which==="users" && isAdmin()) openBig("Manage Users", [{key:"users",label:"Users",render:renderUsers}]);
 }
 
@@ -1218,12 +1256,12 @@ function renderUsers(box){
       '<div class="field"><label>Department</label><input type="text" id="uaDept" placeholder="e.g. Production"></div>'+
       '<div class="field"><label>Password (min 6) <span class="req">*</span></label><input type="text" id="uaPass" required autocomplete="off"></div>'+
       '<div class="field"><label>Role</label><select id="uaRole">'+Object.keys(ROLE_LABEL).reverse().map(r=>'<option value="'+r+'">'+ROLE_LABEL[r]+'</option>').join("")+'</select></div>'+
-      '<div class="field"><label>Checklist</label><label class="chk"><input type="checkbox" id="uaChk"> Give checklist access</label></div>'+
+      '<div class="field"><label>Access</label><label class="chk"><input type="checkbox" id="uaChk"> Checklist</label><label class="chk"><input type="checkbox" id="uaIss"> See “My issues” table</label></div>'+
     '</div><div class="foot" style="padding:4px 0 0"><span class="msg" id="uaMsg"></span><button class="btn" id="uaBtn" type="submit">+ Add person</button></div></form></div>'+
     '<div class="card"><div class="toolbar"><input type="text" id="uQ" placeholder="Search name, phone, department…" value="'+esc(UM.q)+'" style="max-width:280px">'+
-    '<select id="uR" style="width:auto"><option value="All">All roles</option>'+Object.keys(ROLE_LABEL).map(r=>'<option value="'+r+'"'+(UM.role===r?' selected':'')+'>'+ROLE_LABEL[r]+'</option>').join("")+'</select>'+
+    '<select id="uR" style="width:auto"><option value="All">Everyone</option><option value="chk"'+(UM.role==="chk"?' selected':'')+'>Checklist people (zone leaders)</option>'+Object.keys(ROLE_LABEL).map(r=>'<option value="'+r+'"'+(UM.role===r?' selected':'')+'>'+ROLE_LABEL[r]+'</option>').join("")+'</select>'+
     '<span class="grow"></span><span class="help">Change a row, then press its Save.</span></div><div id="uBody"><div class="empty">Loading…</div></div></div>';
-  $("#uaRole").onchange=e=>{ if(e.target.value==="admin"){ $("#uaChk").checked=true; } };
+  $("#uaRole").onchange=e=>{ if(e.target.value==="admin"){ $("#uaChk").checked=true; $("#uaIss").checked=true; } };
   $("#uQ").oninput=e=>{ UM.q=e.target.value; drawUsers(); };
   $("#uR").onchange=e=>{ UM.role=e.target.value; drawUsers(); };
   $("#uAddForm").addEventListener("submit", async e=>{
@@ -1232,7 +1270,7 @@ function renderUsers(box){
     const nm=checkName(name); if(nm){ msg.className="msg err"; msg.textContent=nm; return; }
     if(password.length<6){ msg.className="msg err"; msg.textContent="Password must be at least 6 characters."; return; }
     b.disabled=true; msg.className="msg"; msg.textContent="Adding…";
-    try{ await api.createUser({name, email:toEmail(name), password, role, phone:$("#uaPhone").value.trim(), department:$("#uaDept").value.trim(), checklist_access: role==="admin" || $("#uaChk").checked});
+    try{ await api.createUser({name, email:toEmail(name), password, role, phone:$("#uaPhone").value.trim(), department:$("#uaDept").value.trim(), checklist_access: role==="admin" || $("#uaChk").checked, issues_view: role==="admin" || $("#uaIss").checked});
       msg.className="msg ok"; msg.textContent="Added "+name+". They sign in with the name “"+name+"” and the password you set."; $("#uAddForm").reset(); loadUsers(); }
     catch(err){ msg.className="msg err"; msg.textContent=err.message; }
     b.disabled=false;
@@ -1246,10 +1284,10 @@ async function loadUsers(){
 function drawUsers(){
   const b=$("#uBody"); if(!b) return; const q=UM.q.trim().toLowerCase();
   const order={admin:0,manager:1,employee:2};
-  const list=U_LIST.filter(u=>(UM.role==="All"||u.role===UM.role)&&(!q||[u.full_name,u.phone,u.department,u.email].join(" ").toLowerCase().includes(q)))
+  const list=U_LIST.filter(u=>(UM.role==="All"||(UM.role==="chk"?(u.role==="admin"||u.checklist_access):u.role===UM.role))&&(!q||[u.full_name,u.phone,u.department,u.email].join(" ").toLowerCase().includes(q)))
     .sort((a,c)=>(order[a.role]-order[c.role])||String(a.full_name||"").localeCompare(String(c.full_name||"")));
   if(!list.length){ b.innerHTML='<div class="empty">No people match.</div>'; return; }
-  b.innerHTML='<div class="tbl-wrap"><table><thead><tr><th>Name</th><th>Signs in with (editable)</th><th>Phone No.</th><th>Department</th><th>Role</th><th>Checklist</th><th>Status</th><th>Actions</th></tr></thead><tbody>'+
+  b.innerHTML='<div class="tbl-wrap"><table><thead><tr><th>Name</th><th>Signs in with (editable)</th><th>Phone No.</th><th>Department</th><th>Role</th><th>Checklist</th><th>My issues</th><th>Status</th><th>Actions</th></tr></thead><tbody>'+
     list.map(u=>{ const me=u.id===S.user.id, on=u.active!==false;
       return '<tr data-id="'+esc(u.id)+'"><td style="min-width:150px"><input type="text" class="uName" value="'+esc(u.full_name)+'"></td>'+
       '<td style="min-width:150px"><input type="text" class="uLogin" value="'+esc(loginName(u.email))+'" title="The name this person types to sign in" spellcheck="false">'+(me?'<span class="help">(you)</span>':'')+'</td>'+
@@ -1257,11 +1295,12 @@ function drawUsers(){
       '<td style="min-width:130px"><input type="text" class="uDept" value="'+esc(u.department||"")+'"></td>'+
       '<td style="min-width:130px"><select class="uRole"'+(me?' disabled title="You cannot change your own role"':'')+'>'+Object.keys(ROLE_LABEL).map(r=>'<option value="'+r+'"'+(u.role===r?' selected':'')+'>'+ROLE_SHORT[r]+'</option>').join("")+'</select></td>'+
       '<td style="text-align:center"><input type="checkbox" class="uChk"'+(u.role==="admin"||u.checklist_access?' checked':'')+(u.role==="admin"?' disabled title="Admin always has the checklist"':'')+' aria-label="Checklist access"></td>'+
+      '<td style="text-align:center"><input type="checkbox" class="uIss"'+(u.role==="admin"||u.issues_view?' checked':'')+(u.role==="admin"?' disabled title="Admin always sees it"':'')+' aria-label="May see My issues table"></td>'+
       '<td><span class="st '+(on?'Yes':'No')+'">'+(on?'Active':'Disabled')+'</span></td>'+
       '<td class="uActs"><button class="btn small" data-a="save">Save</button> <button class="btn small ghost" data-a="pw">Reset password</button>'+
       (me?'':' <button class="btn small ghost" data-a="'+(on?'off':'on')+'">'+(on?'Disable':'Enable')+'</button> <button class="btn small danger" data-a="del">Delete</button>')+'</td></tr>'; }).join("")+
     '</tbody></table></div><div class="foot"><span class="msg help">'+list.length+' of '+U_LIST.length+' people. Disabled people cannot sign in; their checklists and issues stay saved.</span></div>';
-  b.onchange=e=>{ if(e.target.classList.contains("uRole")){ const c=$(".uChk",e.target.closest("tr")); if(e.target.value==="admin"){ c.checked=true; c.disabled=true; } else c.disabled=false; } };
+  b.onchange=e=>{ if(e.target.classList.contains("uRole")){ const tr=e.target.closest("tr"); [".uChk",".uIss"].forEach(s=>{ const c=$(s,tr); if(e.target.value==="admin"){ c.checked=true; c.disabled=true; } else c.disabled=false; }); } };
   b.onclick=async e=>{
     const a=e.target.dataset && e.target.dataset.a; if(!a) return;
     const tr=e.target.closest("tr"), id=tr.dataset.id, u=U_LIST.find(x=>String(x.id)===id), who=u.full_name||loginName(u.email);
@@ -1274,7 +1313,7 @@ function drawUsers(){
           await api.setLogin(id,newEmail);
           if(id===S.user.id){ S.user.email=newEmail; $("#whoEmail").textContent="Signs in as: "+loginName(newEmail); }
         }
-        await api.updateProfile(id,{full_name:$(".uName",tr).value.trim()||u.full_name, phone:$(".uPhone",tr).value.trim()||null, department:$(".uDept",tr).value.trim()||null, role, checklist_access: role==="admin"||$(".uChk",tr).checked});
+        await api.updateProfile(id,{full_name:$(".uName",tr).value.trim()||u.full_name, phone:$(".uPhone",tr).value.trim()||null, department:$(".uDept",tr).value.trim()||null, role, checklist_access: role==="admin"||$(".uChk",tr).checked, issues_view: role==="admin"||$(".uIss",tr).checked});
         toast("Saved "+who); if(id===S.user.id){ S.user.name=$(".uName",tr).value.trim()||S.user.name; $("#whoName").textContent=S.user.name; } loadUsers(); }
       if(a==="pw"){
         const m=openModal('<h3>Reset password: '+esc(who)+'</h3><div class="body"><div class="field"><label>New password (min 6 characters)</label><input type="text" id="rpNew" autocomplete="off"></div><p class="msg err" id="rpMsg"></p></div>'+
@@ -1288,6 +1327,156 @@ function drawUsers(){
       if(a==="del"){ if(await confirmBox("Delete "+who+" permanently? Their login is removed. Checklists and issues they submitted stay saved. This can't be undone.","Delete",true)){ await api.deleteUser(id); toast(who+" deleted"); loadUsers(); } }
     }catch(err){ toast("Could not complete: "+err.message); }
   };
+}
+
+/* =====================================================================
+   ZONE LEADER PERFORMANCE EVALUATION (Monthly) - admin & managers
+   ===================================================================== */
+const PF = { month:"", q:"", dept:"All", params:[], leaders:[], evals:{}, counts:{}, edits:{} };
+function monthNow(){ const d=new Date(); return d.getFullYear()+"-"+pad(d.getMonth()+1); }
+function monthLabel(m){ const [y,mo]=m.split("-").map(Number); return new Date(y,mo-1,1).toLocaleDateString("en-GB",{month:"long",year:"numeric"}); }
+function monthEnd(m){ const [y,mo]=m.split("-").map(Number); const d=new Date(y,mo,0); return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate()); }
+const num = v => { const n=parseFloat(v); return isNaN(n)?null:Math.round(n*100)/100; };
+function totalCls(t){ return t==null?"":t>=80?"good":t>=60?"mid":"low"; }
+
+function renderPerf(box){
+  if(!PF.month) PF.month=monthNow();
+  box.innerHTML='<div class="toolbar wrapbar">'+
+    '<label class="help">Month <input type="month" id="pfM" value="'+esc(PF.month)+'" style="width:auto"></label>'+
+    '<input type="text" id="pfQ" placeholder="Search name…" value="'+esc(PF.q)+'" style="max-width:220px">'+
+    '<select id="pfD" style="width:auto"><option value="All">All departments</option></select>'+
+    '<span class="grow"></span><button class="btn ghost" id="pfCsv">&#11015; Download CSV</button><button class="btn" id="pfSaveAll">Save all changes</button></div>'+
+    '<p class="help" style="margin:8px 14px 0">Give each zone leader a score for every parameter, up to that parameter’s weightage. The total is out of 100. The checklist column shows how many checklists the person submitted that month, as a reference.</p>'+
+    '<div class="chips" id="pfChips"></div><div id="pfBody"><div class="empty">Loading…</div></div>';
+  $("#pfM").onchange=async e=>{ if(Object.keys(PF.edits).length && !(await confirmBox("You have unsaved scores. Switch month without saving?","Switch",true))){ e.target.value=PF.month; return; } PF.month=e.target.value||monthNow(); loadPerf(); };
+  $("#pfQ").oninput=e=>{ PF.q=e.target.value; drawPerf(); };
+  $("#pfD").onchange=e=>{ PF.dept=e.target.value; drawPerf(); };
+  $("#pfSaveAll").onclick=()=>savePerfRows(Object.keys(PF.edits));
+  $("#pfCsv").onclick=perfCsv;
+  loadPerf();
+}
+async function loadPerf(){
+  PF.edits={};
+  try{
+    const [params, people, evals, subs] = await Promise.all([api.listPerfParams(), api.listProfiles(), api.listPerfEvals(PF.month+"-01"), api.listSubmissions(PF.month+"-01", monthEnd(PF.month))]);
+    PF.params=params.filter(p=>p.active!==false).sort((a,b)=>a.sno-b.sno);
+    PF.leaders=people.filter(u=>u.role!=="admin" && u.checklist_access && u.active!==false).sort((a,b)=>String(a.department||"").localeCompare(String(b.department||""))||String(a.full_name).localeCompare(String(b.full_name)));
+    PF.evals={}; evals.forEach(e=>PF.evals[e.leader_id]=e);
+    PF.counts={}; subs.forEach(s=>{ const c=PF.counts[s.filled_by]||(PF.counts[s.filled_by]={d:0,w:0}); s.frequency==="Weekly"?c.w++:c.d++; });
+    const ds=Array.from(new Set(PF.leaders.map(l=>l.department||"—"))).sort();
+    const sel=$("#pfD"); if(sel){ if(PF.dept!=="All" && !ds.includes(PF.dept)) PF.dept="All"; sel.innerHTML='<option value="All">All departments</option>'+ds.map(d=>'<option'+(PF.dept===d?' selected':'')+'>'+esc(d)+'</option>').join(""); }
+    drawPerf();
+  }catch(e){ const b=$("#pfBody"); if(b) b.innerHTML='<div class="empty msg err">Could not load: '+esc(e.message)+(/perf_/.test(e.message)?' Run the latest supabase-setup.sql in Supabase.':'')+'</div>'; }
+}
+function perfRowState(l){
+  const ev=PF.evals[l.id], ed=PF.edits[l.id];
+  const scores={}; (ev&&ev.scores||[]).forEach(s=>scores[s.name]=s.score);
+  if(ed) Object.assign(scores, ed.scores);
+  const remarks = ed && ed.remarks!==undefined ? ed.remarks : (ev&&ev.remarks)||"";
+  let total=0, any=false; PF.params.forEach(p=>{ const v=scores[p.name]; if(v!=null && v!==""){ total+=Number(v); any=true; } });
+  return {ev, scores, remarks, total: any?Math.round(total*100)/100:null};
+}
+function filteredLeaders(){
+  const q=PF.q.trim().toLowerCase();
+  return PF.leaders.filter(l=>(PF.dept==="All"||(l.department||"—")===PF.dept)&&(!q||String(l.full_name).toLowerCase().includes(q)));
+}
+function drawPerf(){
+  const b=$("#pfBody"); if(!b) return;
+  const sum=PF.params.reduce((a,p)=>a+Number(p.weight),0);
+  const done=PF.leaders.filter(l=>PF.evals[l.id]).length;
+  $("#pfChips").innerHTML='<span class="chip">'+esc(monthLabel(PF.month))+'</span><span class="chip">Zone leaders <b>'+PF.leaders.length+'</b></span><span class="chip">Evaluated <b>'+done+'</b></span><span class="chip">Not yet <b>'+(PF.leaders.length-done)+'</b></span>'+
+    (Math.round(sum)!==100?'<span class="chip" style="border-color:var(--bad);color:var(--bad)">Weightages add up to '+sum+'%, not 100%. Fix them in “Parameters &amp; weightage”.</span>':'');
+  if(!PF.params.length){ b.innerHTML='<div class="empty">No parameters yet. Add them in “Parameters &amp; weightage”.</div>'; return; }
+  const list=filteredLeaders();
+  if(!list.length){ b.innerHTML='<div class="empty">No zone leaders found. People get here when Admin ticks “Checklist” for them in Manage Users.</div>'; return; }
+  b.innerHTML='<div class="tbl-wrap"><table class="perf"><thead><tr><th>Zone leader</th><th>Department</th><th title="Checklists submitted in this month">Checklists<br><span class="help">daily / weekly</span></th>'+
+    PF.params.map(p=>'<th class="pc">'+esc(p.name)+'<br><span class="wt">out of '+esc(Number(p.weight))+'</span></th>').join("")+
+    '<th class="pc">Total<br><span class="wt">out of '+esc(sum)+'</span></th><th>Remarks</th><th>Status</th><th></th></tr></thead><tbody>'+
+    list.map(l=>{ const st=perfRowState(l), c=PF.counts[l.id]||{d:0,w:0}, dirty=!!PF.edits[l.id];
+      return '<tr data-id="'+esc(l.id)+'"'+(dirty?' class="dirty"':'')+'><td class="nowrap"><b>'+esc(l.full_name)+'</b></td><td>'+esc(l.department||"—")+'</td><td class="nowrap" style="text-align:center">'+c.d+' / '+c.w+'</td>'+
+        PF.params.map(p=>{ const v=st.scores[p.name]; const over=v!=null&&v!==""&&(Number(v)>Number(p.weight)||Number(v)<0);
+          return '<td class="pc"><input type="number" class="pfS'+(over?' over':'')+'" data-p="'+esc(p.name)+'" min="0" max="'+esc(p.weight)+'" step="0.5" value="'+esc(v??"")+'" aria-label="'+esc(p.name)+' score for '+esc(l.full_name)+'"></td>'; }).join("")+
+        '<td class="pc"><span class="tot '+totalCls(st.total)+'">'+(st.total==null?'—':esc(st.total))+'</span></td>'+
+        '<td><input type="text" class="pfR" value="'+esc(st.remarks)+'" placeholder="Optional" style="min-width:150px"></td>'+
+        '<td class="nowrap help">'+(dirty?'<b style="color:var(--bad)">Not saved</b>':st.ev?'Saved by '+esc(st.ev.evaluated_by_name||"—")+'<br>'+esc(fmtDT(st.ev.updated_at)):'Not evaluated')+'</td>'+
+        '<td class="nowrap"><button class="btn small" data-save>Save</button>'+(isAdmin()&&st.ev?' <button class="btn small ghost" data-clear title="Delete this month’s evaluation">Clear</button>':'')+'</td></tr>'; }).join("")+
+    '</tbody></table></div><div class="foot"><span class="msg" id="pfMsg"></span></div>';
+  b.oninput=e=>{
+    const tr=e.target.closest("tr[data-id]"); if(!tr) return; const id=tr.dataset.id;
+    const ed=PF.edits[id]||(PF.edits[id]={scores:{}});
+    if(e.target.classList.contains("pfS")){ const p=PF.params.find(x=>x.name===e.target.dataset.p); const v=e.target.value===""?null:num(e.target.value);
+      ed.scores[p.name]=v; e.target.classList.toggle("over", v!=null && (v>Number(p.weight)||v<0)); }
+    if(e.target.classList.contains("pfR")) ed.remarks=e.target.value;
+    tr.classList.add("dirty"); const st=perfRowState(PF.leaders.find(l=>String(l.id)===id));
+    const t=$(".tot",tr); t.textContent=st.total==null?"—":st.total; t.className="tot "+totalCls(st.total);
+    $("td:nth-last-child(2)",tr).innerHTML='<b style="color:var(--bad)">Not saved</b>';
+  };
+  b.onclick=async e=>{
+    const tr=e.target.closest("tr[data-id]"); if(!tr) return;
+    if(e.target.hasAttribute("data-save")) savePerfRows([tr.dataset.id]);
+    if(e.target.hasAttribute("data-clear")){ const ev=PF.evals[tr.dataset.id]; if(ev && await confirmBox("Delete "+ev.leader_name+"’s evaluation for "+monthLabel(PF.month)+"?","Delete",true)){ try{ await api.deletePerfEval(ev.id); toast("Evaluation deleted"); loadPerf(); }catch(err){ toast(err.message); } } }
+  };
+}
+async function savePerfRows(ids){
+  const msg=$("#pfMsg");
+  if(!ids.length){ toast("Nothing to save"); return; }
+  for(const id of ids){
+    const l=PF.leaders.find(x=>String(x.id)===String(id)); if(!l) continue; const st=perfRowState(l);
+    for(const p of PF.params){ const v=st.scores[p.name];
+      if(v!=null && v!=="" && (Number(v)<0||Number(v)>Number(p.weight))){ msg.className="msg err"; msg.textContent=l.full_name+": “"+p.name+"” can be at most "+p.weight+"."; return; } }
+  }
+  let ok=0;
+  for(const id of ids){
+    const l=PF.leaders.find(x=>String(x.id)===String(id)); if(!l) continue; const st=perfRowState(l);
+    const row={ month:PF.month+"-01", leader_id:l.id, leader_name:l.full_name, department:l.department||null,
+      scores:PF.params.map(p=>({name:p.name, weight:Number(p.weight), score: st.scores[p.name]==null||st.scores[p.name]===""?null:Number(st.scores[p.name])})),
+      total:st.total||0, remarks:(st.remarks||"").trim()||null, evaluated_by_name:S.user.name };
+    try{ await api.savePerfEval(row); ok++; delete PF.edits[id]; }
+    catch(err){ msg.className="msg err"; msg.textContent="Could not save "+l.full_name+": "+err.message; break; }
+  }
+  if(ok){ toast(ok+" evaluation(s) saved"); await loadPerf(); }
+}
+function perfCsv(){
+  const list=filteredLeaders(); if(!list.length) return toast("Nothing to download");
+  saveCsv("zone-leader-performance_"+PF.month+".csv",
+    ["Month","Zone leader","Department","Daily checklists","Weekly checklists"].concat(PF.params.map(p=>p.name+" ("+p.weight+"%)"),["Total","Remarks","Evaluated by","Last saved"]),
+    list.map(l=>{ const st=perfRowState(l), c=PF.counts[l.id]||{d:0,w:0};
+      return [monthLabel(PF.month),l.full_name,l.department,c.d,c.w].concat(PF.params.map(p=>st.scores[p.name]??""),[st.total??"",st.remarks,st.ev?st.ev.evaluated_by_name:"",st.ev?fmtDT(st.ev.updated_at):""]); }));
+}
+
+/* ----- Parameters & weightage ----- */
+const PP={rows:[],deleted:[]};
+async function renderPerfParams(box){
+  box.innerHTML='<div class="empty">Loading…</div>';
+  try{ PP.rows=(await api.listPerfParams()).sort((a,b)=>a.sno-b.sno).map(r=>({...r})); PP.deleted=[]; }
+  catch(e){ box.innerHTML='<div class="empty msg err">Could not load: '+esc(e.message)+'</div>'; return; }
+  const draw=()=>{
+    const sum=PP.rows.filter(r=>r.active!==false).reduce((a,r)=>a+(Number(r.weight)||0),0);
+    box.innerHTML='<p class="help" style="margin-top:0">These are the parameters used to evaluate zone leaders every month. The weightages of the active parameters must add up to <b>100%</b>. Changes apply to evaluations saved from now on. Already saved months keep the scores they had.</p>'+
+      '<div class="card"><div class="tbl-wrap"><table><thead><tr><th>S. No.</th><th>Performance Parameters</th><th>Weightage (%)</th><th>Active</th><th></th></tr></thead><tbody>'+
+      PP.rows.map((r,i)=>'<tr data-i="'+i+'"><td style="width:80px"><input type="number" class="ppN" min="1" value="'+esc(r.sno)+'"></td><td><input type="text" class="ppName" value="'+esc(r.name)+'"></td>'+
+        '<td style="width:130px"><input type="number" class="ppW" min="0" max="100" step="0.5" value="'+esc(Number(r.weight))+'"></td>'+
+        '<td style="width:70px;text-align:center"><input type="checkbox" class="ppA"'+(r.active!==false?' checked':'')+'></td><td style="width:90px"><button class="btn small danger" data-del>Delete</button></td></tr>').join("")+
+      '<tr><td></td><td style="text-align:right"><b>Total</b></td><td><b class="tot '+(Math.round(sum*100)/100===100?'good':'low')+'" id="ppSum">'+(Math.round(sum*100)/100)+'%</b></td><td></td><td></td></tr>'+
+      '</tbody></table></div><div class="foot"><span class="msg" id="ppMsg"></span><button class="btn ghost" id="ppAdd">+ Add parameter</button><button class="btn" id="ppSave">Save</button></div></div>';
+    $("#ppAdd",box).onclick=()=>{ PP.rows.push({sno:PP.rows.reduce((m,r)=>Math.max(m,+r.sno||0),0)+1,name:"",weight:0,active:true}); draw(); };
+    $("#ppSave",box).onclick=async ()=>{
+      const msg=$("#ppMsg",box); const act=PP.rows.filter(r=>r.active!==false); const s=Math.round(act.reduce((a,r)=>a+(Number(r.weight)||0),0)*100)/100;
+      if(PP.rows.some(r=>!String(r.name).trim())){ msg.className="msg err"; msg.textContent="Every parameter needs a name."; return; }
+      if(new Set(PP.rows.map(r=>String(r.name).trim().toLowerCase())).size!==PP.rows.length){ msg.className="msg err"; msg.textContent="Two parameters have the same name."; return; }
+      if(s!==100){ msg.className="msg err"; msg.textContent="The active weightages add up to "+s+"%. They must add up to 100%."; return; }
+      try{ await api.savePerfParams(PP.rows.map(r=>({id:r.id,sno:parseInt(r.sno,10)||1,name:String(r.name).trim(),weight:Number(r.weight)||0,active:r.active!==false})), PP.deleted); toast("Parameters saved"); PF.month=PF.month||monthNow(); renderPerfParams(box); }
+      catch(e){ msg.className="msg err"; msg.textContent="Could not save: "+e.message; }
+    };
+  };
+  box.oninput=e=>{ const tr=e.target.closest("tr[data-i]"); if(!tr) return; const r=PP.rows[+tr.dataset.i];
+    if(e.target.classList.contains("ppN")) r.sno=e.target.value;
+    if(e.target.classList.contains("ppName")) r.name=e.target.value;
+    if(e.target.classList.contains("ppW")){ r.weight=e.target.value; const s=Math.round(PP.rows.filter(x=>x.active!==false).reduce((a,x)=>a+(Number(x.weight)||0),0)*100)/100; const el=$("#ppSum",box); el.textContent=s+"%"; el.className="tot "+(s===100?'good':'low'); } };
+  box.onchange=e=>{ const tr=e.target.closest("tr[data-i]"); if(!tr) return; const r=PP.rows[+tr.dataset.i]; if(e.target.classList.contains("ppA")){ r.active=e.target.checked; draw(); } };
+  box.onclick=async e=>{ if(!e.target.hasAttribute("data-del")) return; const i=+e.target.closest("tr").dataset.i; const r=PP.rows[i];
+    if(await confirmBox("Delete the parameter “"+(r.name||"(empty)")+"”? Already saved evaluations keep their scores.","Delete",true)){ if(r.id) PP.deleted.push(r.id); PP.rows.splice(i,1); draw(); } };
+  draw();
 }
 
 boot();
