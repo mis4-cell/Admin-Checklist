@@ -808,7 +808,7 @@ async function renderChecklist(){
     '<div class="card" id="clCard"><div class="empty">Loading…</div></div>';
   $("#freqSeg").onclick=e=>{ const f=e.target.dataset.f; if(f && f!==S.freq){ S.freq=f; if(f==="Daily" && S.filter.dept!==ALL && !deptsFor(f).includes(S.filter.dept)) S.filter.dept=ALL; renderChecklist(); } };
   $("#filterBtn").onclick=toggleFilter;
-  $("#clRef").onclick=async ()=>{ try{ await reloadTasks(); }catch(e){} renderChecklist(); };
+  $("#clRef").onclick=e=>doRefresh(e.currentTarget, async ()=>{ S.filter={dept:ALL,date:todayStr()}; await reloadTasks(); await renderChecklist(); });
 
   const card=$("#clCard"); const dept=effDept();
   let sub=null;
@@ -915,9 +915,9 @@ const R = { from:addDays(todayStr(),-30), to:todayStr(), freq:"All", q:"", list:
 async function renderRecords(box){
   box.innerHTML='<div class="card"><div class="toolbar wrapbar"><b>Submitted checklists</b><span class="grow"></span>'+
     '<button class="btn ghost" id="rRef">&#8635; Refresh</button><button class="btn ghost" id="rCsv">&#11015; Download CSV</button>'+
-    '<div class="filter-wrap"><button class="btn ghost" id="rFilterBtn">&#9660; Filter<span id="rFCount"></span></button></div></div>'+
+    '<div class="filter-wrap"><button class="btn ghost" id="rFilterBtn">&#9660; Filter</button></div></div>'+
     '<div id="rBody"><div class="empty">Loading…</div></div></div>';
-  const fcount=()=>{ const n=[R.q.trim(),R.from,R.to,R.freq!=="All"?1:""].filter(Boolean).length; $("#rFCount").textContent=n?" ("+n+")":""; };
+  const fcount=()=>{};
   $("#rFilterBtn").onclick=()=>{
     const wrap=$("#rFilterBtn").parentElement, old=$(".popup",wrap); if(old){ old.remove(); return; }
     const pp=document.createElement("div"); pp.className="popup"; pp.style.width="320px";
@@ -932,7 +932,7 @@ async function renderRecords(box){
   };
   fcount();
   $("#rCsv").onclick=downloadCsv;
-  $("#rRef").onclick=loadRecords;
+  $("#rRef").onclick=e=>doRefresh(e.currentTarget, async ()=>{ R.q=""; R.freq="All"; R.from=addDays(todayStr(),-30); R.to=todayStr(); await loadRecords(); });
   loadRecords();
 }
 async function loadRecords(){
@@ -1046,7 +1046,7 @@ function drawTasks(){
       '<button class="btn" id="mtAdd">+ Add task</button><button class="btn ghost" id="mtBulk">Import Word / Excel</button>'+
       '<span class="grow"></span>'+
       '<button class="btn ghost" id="mtRef">&#8635; Refresh</button><button class="btn ghost" id="mtCsv">&#11015; Download CSV</button>'+
-      '<div class="filter-wrap"><button class="btn ghost" id="mtFilterBtn">&#9660; Filter'+(n?' ('+n+')':'')+'</button></div>'+
+      '<div class="filter-wrap"><button class="btn ghost" id="mtFilterBtn">&#9660; Filter</button></div>'+
     '</div>'+
     (rows.length ? '<div class="tbl-wrap"><table><thead><tr><th>Task ID</th><th>Description</th>'+(wk?'':'<th>Responsible Department</th>')+'<th style="text-align:center">Status</th><th style="text-align:center">Action</th></tr></thead><tbody>'+
       rows.map(r=>'<tr data-id="'+esc(r.id)+'"'+(r.active?'':' class="inactive"')+'><td class="id" style="width:80px">'+esc(r.task_no)+'</td><td>'+esc(r.description)+'</td>'+
@@ -1057,7 +1057,7 @@ function drawTasks(){
     '</div>';
   $("#mtAdd").onclick=()=>openTask(null);
   $("#mtBulk").onclick=openBulk;
-  $("#mtRef").onclick=()=>renderTasks();
+  $("#mtRef").onclick=e=>doRefresh(e.currentTarget, async ()=>{ MT.q=""; MT.dept="All"; MT.status="All"; await renderTasks(); });
   $("#mtCsv").onclick=()=>{ const l=mtFiltered(); if(!l.length) return toast("Nothing to download");
     saveCsv("checklist-tasks-"+MT.freq.toLowerCase()+"_"+todayStr()+".csv",["Task ID","Description"].concat(wk?[]:["Responsible Department"],["Frequency","Status"]),
       l.map(r=>[r.task_no,r.description].concat(wk?[]:[r.department||NA_DEPT],[r.frequency,r.active?"Active":"Inactive"]))); };
@@ -1143,6 +1143,13 @@ function openBulk(){
 /* =====================================================================
    Shared: CSV download, image helpers, big pop-up
    ===================================================================== */
+/* Refresh button: shows progress, reloads from the server, confirms with a toast */
+async function doRefresh(btn, fn){
+  if(btn){ if(btn.disabled) return; btn.disabled=true; btn.dataset.t=btn.innerHTML; btn.innerHTML="&#8635; Refreshing…"; }
+  try{ await fn(); toast("Refreshed"); }
+  catch(e){ toast("Could not refresh: "+e.message); }
+  if(btn && document.body.contains(btn)){ btn.disabled=false; btn.innerHTML=btn.dataset.t; }
+}
 function saveCsv(filename, head, rows){
   const q=v=>'"'+String(v??"").replace(/"/g,'""')+'"';
   const lines=[head.map(q).join(",")].concat(rows.map(r=>r.map(q).join(",")));
@@ -1306,7 +1313,7 @@ function faFiltered(){
 async function renderFaReport(kind, box){
   FR.loaded=true;
   box.innerHTML='<div class="toolbar wrapbar" style="padding:0 0 12px"><span class="grow"></span><button class="btn ghost" id="frRef">&#8635; Refresh</button>'+
-    '<button class="btn ghost" id="frCsv">&#11015; Download CSV</button><div class="filter-wrap"><button class="btn ghost" id="frFilterBtn">&#9660; Filter<span id="frFCount"></span></button></div></div>'+
+    '<button class="btn ghost" id="frCsv">&#11015; Download CSV</button><div class="filter-wrap"><button class="btn ghost" id="frFilterBtn">&#9660; Filter</button></div></div>'+
     '<div class="dash" id="frCards" style="grid-template-columns:repeat(4,minmax(0,1fr))"></div><div id="frBody"><div class="card"><div class="empty">Loading…</div></div></div>';
   $("#frFilterBtn").onclick=()=>{
     const wrap=$("#frFilterBtn").parentElement, old=$(".popup",wrap); if(old){ old.remove(); return; }
@@ -1324,12 +1331,11 @@ async function renderFaReport(kind, box){
   $("#frCsv").onclick=()=>{ const l=faFiltered(); if(!l.length) return toast("Nothing to download for these filters");
     saveCsv("first-aid-monitoring_"+todayStr()+".csv",["Sl. No.","Date","Zone/Sub-Zone","Patient Name","Patient ID","Location","First-aid Name","First-aid Qty.","Remarks","Filled by","Filled by Emp ID","Entered at"],
       l.map(r=>[r.id,r.entry_date,r.zone,r.patient_name,r.patient_id,r.location,r.item_name,faQty(r.qty),r.remarks,r.filled_by_name,r.filled_by_emp_id,fmtDT(r.created_at)])); };
-  $("#frRef").onclick=async ()=>{ try{ FR.list=faSort(await api.listFirstAid(false)); draw(); toast("Refreshed"); }catch(e){ toast(e.message); } };
+  $("#frRef").onclick=e=>doRefresh(e.currentTarget, async ()=>{ FR.q=""; FR.zone="All"; FR.from=""; FR.to=""; FR.list=faSort(await api.listFirstAid(false)); draw(); });
   $("#frBody").onclick=e=>{ const g=e.target.closest("[data-fa]"); if(!g||!isAdmin()) return; const r=FR.list.find(x=>String(x.id)===g.dataset.fa); if(r) openFaEdit(r); };
   function draw(){
     const l=faFiltered(), n=[FR.q.trim(),FR.zone!=="All"?1:"",FR.from,FR.to].filter(Boolean).length;
     if(!$("#frBody")) return;
-    $("#frFCount").textContent=n?" ("+n+")":"";
     const tq=l.reduce((a,r)=>a+(Number(r.qty)||0),0);
     $("#frCards").innerHTML=[["Entries",l.length],["Patients",new Set(l.map(r=>(r.patient_id||r.patient_name||"").toLowerCase())).size],["First-aid items",new Set(l.map(r=>(r.item_name||"").toLowerCase())).size],["Total Qty. used",Math.round(tq*100)/100]]
       .map(c=>'<div class="dcard" style="cursor:default"><span class="dl">'+c[0]+'</span><span class="dn">'+c[1]+'</span></div>').join("");
@@ -1408,10 +1414,10 @@ const MI = { q:"", status:"All", from:"", to:"", list:[] };
 const IS_CARDS=[["All","Total"],["Pending","Pending"],["In Progress","In Progress"],["On Hold","On Hold"],["Completed","Completed"]];
 function renderManageIssues(box){
   box.innerHTML='<div class="toolbar wrapbar" style="padding:0 0 12px"><span class="grow"></span><button class="btn ghost" id="miRef">&#8635; Refresh</button>'+
-    '<button class="btn ghost" id="miCsv">&#11015; Download CSV</button><div class="filter-wrap"><button class="btn ghost" id="miFilterBtn">&#9660; Filter<span id="miFCount"></span></button></div></div>'+
+    '<button class="btn ghost" id="miCsv">&#11015; Download CSV</button><div class="filter-wrap"><button class="btn ghost" id="miFilterBtn">&#9660; Filter</button></div></div>'+
     '<div class="dash" id="miCards"></div><div class="card"><div id="miBody"><div class="empty">Loading…</div></div></div>';
   $("#miFilterBtn").onclick=toggleIssueFilter;
-  $("#miRef").onclick=loadIssuesAll;
+  $("#miRef").onclick=e=>doRefresh(e.currentTarget, async ()=>{ MI.q=""; MI.status="All"; MI.from=""; MI.to=""; MI.list=await api.listIssues(false); drawIssues(); });
   $("#miCards").onclick=e=>{ const c=e.target.closest("[data-st]"); if(!c) return; MI.status=c.dataset.st; drawIssues(); };
   $("#miCsv").onclick=()=>{ const l=filteredIssues(); if(!l.length) return toast("Nothing to download for these filters");
     saveCsv("admin-civil-issues_"+todayStr()+".csv",
@@ -1447,7 +1453,7 @@ function drawIssues(){
   const b=$("#miBody"); if(!b) return;
   const base=baseIssues(), list=filteredIssues();
   const n=[MI.q.trim(),MI.from,MI.to,MI.status!=="All"?1:""].filter(Boolean).length;
-  const fc=$("#miFCount"); if(fc) fc.textContent=n?" ("+n+")":"";
+
   $("#miCards").innerHTML=IS_CARDS.map(([k,label])=>{ const c=k==="All"?base.length:base.filter(i=>i.status===k).length;
     return '<button class="dcard d-'+cls(k)+(MI.status===k?' on':'')+'" data-st="'+esc(k)+'"><span class="dl">'+esc(label)+'</span><span class="dn">'+c+'</span></button>'; }).join("");
   if(!list.length){ b.innerHTML='<div class="empty">No issues for these filters.</div>'; return; }
@@ -1522,13 +1528,13 @@ function renderPeople(kind, box){
   const K=PEOPLE[kind];
   box.innerHTML='<div class="toolbar wrapbar"><button class="btn pAdd">+ Add '+esc(K.one)+'</button><span class="grow"></span>'+
     '<button class="btn ghost pRef">&#8635; Refresh</button><button class="btn ghost pCsv">&#11015; Download CSV</button>'+
-    '<div class="filter-wrap"><button class="btn ghost pFilterBtn">&#9660; Filter<span class="pFCount"></span></button></div></div>'+
+    '<div class="filter-wrap"><button class="btn ghost pFilterBtn">&#9660; Filter</button></div></div>'+
     '<p class="help" style="margin:6px 14px 0">'+(kind==="leaders"
       ? 'Zone leaders are the people with <b>Checklist</b> access. Click &#9881; on a row to edit, reset the password or delete.'
       : 'Everyone who registered on the website (and other people without Checklist access). Click &#9881; on a row to edit, give Checklist access, reset the password or delete.')+'</p>'+
     '<div class="pBody"><div class="empty">Loading…</div></div>';
-  const fcount=()=>{ const n=[K.q.trim(),K.dept!=="All"?1:""].filter(Boolean).length; $(".pFCount",box).textContent=n?" ("+n+")":""; };
-  $(".pRef",box).onclick=()=>loadPeople(kind, box);
+  const fcount=()=>{};
+  $(".pRef",box).onclick=e=>doRefresh(e.currentTarget, async ()=>{ K.q=""; K.dept="All"; P_LIST=await api.listProfiles(); drawPeople(kind, box); });
   $(".pFilterBtn",box).onclick=()=>{
     const wrap=$(".pFilterBtn",box).parentElement, old=$(".popup",wrap); if(old){ old.remove(); return; }
     const ds=Array.from(new Set(P_LIST.filter(K.pick).map(u=>u.department||"—"))).sort();
@@ -1696,22 +1702,21 @@ async function renderPerfParams(box){
       const val = e.overridden ? e.score : auto; if(r.active!==false && val!=null){ total+=Number(val); any=true; } return {c,auto,e,val}; });
     total=r1(total);
     let sl=0;
-    box.innerHTML='<div class="toolbar wrapbar" style="padding:0 0 12px"><span class="grow"></span><button class="btn ghost" id="ppRef">&#8635; Refresh</button>'+
+    box.innerHTML='<div class="toolbar wrapbar" style="padding:0 0 12px"><button class="btn" id="ppAdd">+ Add Parameter</button><span class="grow"></span><button class="btn ghost" id="ppRef">&#8635; Refresh</button>'+
       '<button class="btn ghost" id="ppCsv">&#11015; Download CSV</button><div class="filter-wrap"><button class="btn ghost" id="ppFilterBtn">&#9660; Filter</button></div></div>'+
       '<div class="card"><div class="tbl-wrap"><table class="pp"><thead><tr><th>Sl. No.</th><th>Performance Parameters</th><th>Max. Weightage %</th><th>Weightage %</th><th>Remarks (Optional)</th>'+(adm?'<th>Active</th><th></th>':'')+'</tr></thead><tbody>'+
       PP.rows.map((r,i)=>{ const on=r.active!==false, e=PP.ev[r.name]||{}; if(!on) return ""; const wCell=perfWCell(r,i,single); sl++;
         return '<tr data-i="'+i+'"'+(on?'':' class="inactive"')+'>'+
           '<td style="width:66px">'+sl+'</td>'+
-          '<td style="min-width:190px">'+(adm?'<input type="text" class="ppName" value="'+esc(r.name)+'">':'<b>'+esc(r.name)+'</b>')+'</td>'+
-          '<td style="width:110px">'+(adm?'<input type="number" class="ppW" min="0" max="100" step="0.5" value="'+esc(Number(r.weight))+'">':'<b>'+esc(Number(r.weight))+'</b>')+'</td>'+
+          '<td style="min-width:190px">'+esc(r.name)+'</td>'+
+          '<td style="width:110px">'+esc(Number(r.weight))+'</td>'+
           '<td class="wcell" style="min-width:170px">'+wCell+'</td>'+
           '<td style="min-width:200px">'+(single&&on?'<input type="text" class="ppRm" value="'+esc(e.remark||"")+'" placeholder="Optional">':'<span class="help">'+(single?'':'—')+'</span>')+'</td>'+
           (adm?'<td style="width:56px;text-align:center"><input type="checkbox" class="ppA"'+(on?' checked':'')+'></td><td style="width:80px"><button class="btn small danger" data-del>Delete</button></td>':'')+'</tr>'; }).join("")+
       '<tr class="totrow"><td></td><td style="text-align:right"><b>Total</b>'+(single?' <span class="help">— '+esc(who)+', '+esc(monthLabel(PP.month))+'</span>':'')+'</td><td><b class="tot '+(maxSum===100?'good':'low')+'" id="ppSum">'+maxSum+'%</b></td>'+
         '<td><b class="tot '+(!any?'':total>=80?'good':total>=60?'mid':'low')+'" id="ppTot">'+(any?total+'%':'—')+'</b></td><td'+(adm?' colspan="3"':'')+'>'+
         (single&&PP.evRow?'<span class="help">Saved by '+esc(PP.evRow.evaluated_by_name||"—")+' · '+esc(fmtDT(PP.evRow.updated_at))+'</span>':'')+'</td></tr>'+
-      '</tbody></table></div><div class="foot"><span class="msg" id="ppMsg"></span>'+
-        (adm?'<button class="btn ghost" id="ppAdd">+ Add parameter</button>':'')+'<button class="btn" id="ppSave">Save</button></div></div>';
+      '</tbody></table></div><div class="foot"><span class="msg" id="ppMsg"></span>'+'<button class="btn" id="ppSave">Save</button></div></div>';
     $("#ppFilterBtn",box).onclick=()=>{
       const wrap=$("#ppFilterBtn",box).parentElement, old=$(".popup",wrap); if(old){ old.remove(); return; }
       const pp=document.createElement("div"); pp.className="popup"; pp.style.width="320px";
@@ -1723,9 +1728,9 @@ async function renderPerfParams(box){
       $("#pfX",pp).onclick=()=>pp.remove();
       $("#pfOk",pp).onclick=async ()=>{ PP.month=$("#pfM",pp).value||monthNow(); PP.leader=$("#pfL",pp).value; pp.remove(); await loadPerfMonth(); draw(); };
     };
-    if($("#ppAdd",box)) $("#ppAdd",box).onclick=()=>{ PP.rows.push({sno:PP.rows.reduce((m,r)=>Math.max(m,+r.sno||0),0)+1,name:"",weight:0,active:true,source:""}); draw(); };
+    $("#ppAdd",box).onclick=()=>openAddParam(box);
     $("#ppCsv",box).onclick=perfCsvAll;
-    $("#ppRef",box).onclick=async ()=>{ await renderPerfParams(box); toast("Refreshed"); };
+    $("#ppRef",box).onclick=e=>doRefresh(e.currentTarget, async ()=>{ PP.month=monthNow(); await renderPerfParams(box); });
     $("#ppSave",box).onclick=()=>savePerf(box, draw);
   };
   PP.draw=draw;
@@ -1748,6 +1753,31 @@ async function renderPerfParams(box){
     if(!e.target.hasAttribute("data-del")) return; const i=+e.target.closest("tr").dataset.i; const r=PP.rows[i];
     if(await confirmBox("Delete the parameter “"+(r.name||"(empty)")+"”?","Delete",true)){ if(r.id) PP.deleted.push(r.id); PP.rows.splice(i,1); draw(); } };
   draw();
+}
+/* "+ Add Parameter" (Admin and Admin & Civil Manager). Existing parameters stay fixed. */
+function openAddParam(box){
+  const act=PP.rows.filter(r=>r.active!==false), used=r1(act.reduce((a,r)=>a+(Number(r.weight)||0),0));
+  const m=openModal('<h3>Add Parameter</h3><div class="body">'+
+    '<p class="help" style="margin-top:0">It will be Sl. No. '+(act.length+1)+'. Max. Weightage % of the current parameters adds up to <b>'+used+'%</b>.</p>'+
+    '<div class="field"><label for="apName">Performance Parameter <span class="req">*</span></label><input type="text" id="apName" placeholder="e.g. Waste Segregation"></div>'+
+    '<div class="field"><label for="apW">Max. Weightage % <span class="req">*</span></label><input type="number" id="apW" min="0.5" max="100" step="0.5" placeholder="e.g. 5"></div>'+
+    '<div class="field"><label for="apSrc">Weightage % from checklist (optional)</label><select id="apSrc">'+sourceOptions().map(o=>'<option value="'+esc(o[0])+'">'+esc(o[1])+'</option>').join("")+'</select>'+
+      '<span class="help">If linked, Weightage % is worked out from the “Yes” answers. Otherwise it is filled by hand.</span></div>'+
+    '<p class="help">Once added, the parameter name and Max. Weightage % are fixed.</p><p class="msg err" id="apMsg"></p></div>'+
+    '<div class="actions"><button class="btn ghost" id="apC">Cancel</button><button class="btn" id="apS">Add Parameter</button></div>');
+  $("#apC",m.el).onclick=m.close;
+  $("#apS",m.el).onclick=async ()=>{
+    const name=$("#apName",m.el).value.trim(), w=Number($("#apW",m.el).value), msg=$("#apMsg",m.el);
+    if(!name) return msg.textContent="Enter the parameter name.";
+    if(PP.rows.some(r=>String(r.name).trim().toLowerCase()===name.toLowerCase())) return msg.textContent="This parameter already exists.";
+    if(!(w>0&&w<=100)) return msg.textContent="Max. Weightage % must be more than 0 and at most 100.";
+    const b=$("#apS",m.el); b.disabled=true;
+    try{
+      await api.savePerfParams([{sno:PP.rows.reduce((x,r)=>Math.max(x,+r.sno||0),0)+1,name,weight:w,active:true,source:$("#apSrc",m.el).value||null,remarks:null}],[]);
+      m.close(); toast("Parameter added"+(r1(used+w)!==100?" — Max. Weightage % now adds up to "+r1(used+w)+"%":""));
+      renderPerfParams(box);
+    }catch(e){ msg.textContent="Could not add: "+e.message; b.disabled=false; }
+  };
 }
 /* Weightage % cell for one parameter row */
 function perfWCell(r,i,single){
