@@ -51,6 +51,8 @@
   .brand{font-weight:800;font-size:17px;color:var(--accent-dark);padding:4px 10px 14px;border-bottom:1px solid var(--side-dark);margin-bottom:12px;line-height:1.25}
   .who{padding:0 10px 12px;font-size:13px;color:var(--muted)}
   .who b{display:block;color:var(--ink);font-size:14px}
+  .who span#whoEmail{display:block;margin-top:2px}
+  .who .role-pill{margin-top:6px}
   .role-pill{display:inline-block;margin-top:4px;font-size:11px;font-weight:700;padding:2px 8px;border-radius:20px;background:var(--accent);color:#fff;letter-spacing:.05em}
   .nav-group{font-size:11px;font-weight:700;letter-spacing:.08em;color:var(--muted);padding:12px 10px 6px}
   .nav a{display:block;padding:9px 12px;border-radius:8px;color:var(--ink);text-decoration:none;font-weight:600;font-size:13px;letter-spacing:.03em;cursor:pointer}
@@ -192,6 +194,7 @@
     .side-foot{flex-direction:row;margin-top:6px;padding-top:0}
     .main{padding:14px}
     .grid2,.ugrid,.igrid,.igrid3{grid-template-columns:1fr}
+    .igrid3 > .field{grid-column:auto!important}
     .dash{grid-template-columns:repeat(2,minmax(0,1fr))}
     .issue-sum{grid-template-columns:1fr 1fr}
     .popup{right:auto;left:0}
@@ -247,12 +250,11 @@
 <div id="appView" class="hidden">
   <aside class="sidebar">
     <div class="brand app-title">Zone Leader Checklist</div>
-    <div class="who"><b id="whoName"></b><span id="whoEmail"></span><br><span class="role-pill" id="whoRole"></span></div>
+    <div class="who"><b id="whoName"></b><span id="whoEmail"></span><span class="role-pill" id="whoRole"></span></div>
     <nav class="nav" id="nav">
-      <div class="nav-group">MENU</div>
       <a data-view="issues">ADMIN &amp; CIVIL ISSUES</a>
       <a data-view="checklist" class="chk-only">CHECKLIST</a>
-      <div class="nav-group staff-only">ADMIN &amp; CIVIL DEPT.</div>
+      <a data-view="firstaid" class="chk-only">FIRST-AID MONITORING</a>
       <a data-view="master" class="staff-only">MASTER</a>
     </nav>
     <div class="side-foot">
@@ -264,6 +266,7 @@
     <div class="demo-banner hidden" id="demoBanner">DEMO MODE: data is kept only in this browser. Add your Supabase keys in <b>config.js</b> to go live.</div>
     <section id="view-issues"></section>
     <section id="view-checklist" class="hidden"></section>
+    <section id="view-firstaid" class="hidden"></section>
     <section id="view-master" class="hidden"></section>
   </main>
 </div>
@@ -326,7 +329,7 @@ function confirmBox(message, okText="Yes", danger=false){
    Data layer - DEMO (browser storage)
    ===================================================================== */
 const demoStore = (function(){
-  const KEY="zlc_demo_v7"; let mem=null;
+  const KEY="zlc_demo_v8"; let mem=null;
   const SEED_TASKS=[[1, "Floor is clean and free from dust, oil and waste.", "Housekeeping & 5S", "Daily"], [2, "All materials are properly arranged in designated locations.", "Housekeeping & 5S", "Daily"], [3, "Walkways and passages are free from obstructions.", "Housekeeping & 5S", "Daily"], [4, "Scrap and rejected materials are kept in designated areas.", "Housekeeping & 5S", "Daily"], [5, "Dustbins are available and waste segregation is followed.", "Housekeeping & 5S", "Daily"], [6, "Tools and equipment are properly arranged.", "Housekeeping & 5S", "Daily"], [7, "No unwanted material is lying in the working area.", "Housekeeping & 5S", "Daily"], [8, "Employees are wearing required PPE.", "Safety & Security", "Daily"], [9, "Fire extinguishers are accessible and not blocked.", "Safety & Security", "Daily"], [10, "Emergency exits and fire access routes are clear.", "Safety & Security", "Daily"], [11, "Electrical panels are accessible and properly covered.", "Safety & Security", "Daily"], [12, "No unsafe electrical wiring or loose cables.", "Safety & Security", "Daily"], [13, "Machine safety guards are properly installed.", "Safety & Security", "Daily"], [14, "No oil leakage or slippery surfaces.", "Safety & Security", "Daily"], [15, "Safety signboards and floor markings are visible.", "Safety & Security", "Daily"], [16, "Unsafe acts and conditions are reported immediately.", "Safety & Security", "Daily"], [17, "Raw materials are stored at designated locations.", "Material Management", "Daily"], [18, "Finished goods are properly stacked.", "Material Management", "Daily"], [19, "Material movement routes are clear.", "Material Management", "Daily"], [20, "Forklifts and material handling equipment are used safely.", "Material Management", "Daily"], [21, "No material is kept in emergency access areas.", "Material Management", "Daily"], [22, "Glass, fragile and sensitive materials are handled carefully.", "Material Management", "Daily"], [23, "Employees are present as per approved manpower.", "Manpower & Discipline", "Daily"], [24, "Employees are following shift timings.", "Manpower & Discipline", "Daily"], [25, "No unauthorized manpower deployment.", "Manpower & Discipline", "Daily"], [26, "Employees are following workplace discipline.", "Manpower & Discipline", "Daily"], [27, "Drinking water and washroom facilities are maintained.", "Manpower & Discipline", "Daily"], [28, "Any employee safety or welfare issue is reported.", "Manpower & Discipline", "Daily"], [29, "Lights and ventilation are working properly.", "Facility & Maintenance", "Daily"], [30, "Fans and ACs are functioning properly, wherever provided.", "Facility & Maintenance", "Daily"], [31, "No water leakage or drainage blockage.", "Facility & Maintenance", "Daily"], [32, "Doors, shutters and windows are in good condition.", "Facility & Maintenance", "Daily"], [33, "Any civil or maintenance issue is reported.", "Facility & Maintenance", "Daily"], [34, "Pantry and drinking water areas are clean.", "General Administration", "Daily"], [35, "Washrooms are clean and hygienic.", "General Administration", "Daily"], [36, "No unauthorized parking or vehicle movement.", "General Administration", "Daily"], [37, "Company assets are properly maintained.", "General Administration", "Daily"], [38, "All observations are communicated to the concerned department.", "General Administration", "Daily"], [1, "Review overall 5S implementation.", "Not assigned", "Weekly"], [2, "Check housekeeping manpower deployment.", "Not assigned", "Weekly"], [3, "Review pending maintenance complaints.", "Not assigned", "Weekly"], [4, "Check fire safety arrangements.", "Not assigned", "Weekly"], [5, "Review scrap and waste disposal.", "Not assigned", "Weekly"], [6, "Check material stacking and storage practices.", "Not assigned", "Weekly"], [7, "Review safety observations and corrective actions.", "Not assigned", "Weekly"], [8, "Identify unnecessary material and equipment.", "Not assigned", "Weekly"], [9, "Check workplace discipline and employee facilities.", "Not assigned", "Weekly"], [10, "Submit weekly zone inspection report to Admin/HOD.", "Not assigned", "Weekly"]];
   function seed(){
     let id=1;
@@ -345,7 +348,8 @@ const demoStore = (function(){
         {id:1,created_at:new Date(Date.now()-2*864e5).toISOString(),created_by:"u-emp",employee_name:"Employee",phone:"9800000004",department:"Stores",problem:"Tube light not working near rack B (sample)",image_path:null,urgency:"Medium",tat_admin:"1 day",tat_civil:null,expected_date:null,actual_date:null,status:"In Progress",remarks:"Electrician informed",updated_at:new Date(Date.now()-864e5).toISOString(),updated_by_name:"Manager"},
         {id:2,created_at:new Date(Date.now()-3600e3).toISOString(),created_by:"u-leader",employee_name:"Leader",phone:"9800000003",department:"Production",problem:"Water leakage from roof near gate 2 (sample)",image_path:null,urgency:"High",tat_admin:null,tat_civil:null,expected_date:null,actual_date:null,status:"Pending",remarks:null,updated_at:null,updated_by_name:null}
       ], images:{},
-      nextParamId:8, perfEvals:[],
+      nextParamId:8, perfEvals:[], nextFaId:17,
+      firstAid:[{"id":1,"entry_date":"2026-12-02","zone":"Zone-6/Subzone2","patient_name":"Jitendra","patient_id":"Grinder","location":"Shot Blast","item_name":"eye drop","qty":null,"remarks":null,"filled_by":null,"filled_by_name":"Imported from Excel","filled_by_emp_id":null,"created_at":"2026-12-02T10:00:00.000Z"},{"id":2,"entry_date":"2026-12-02","zone":"Zone-1subzone1","patient_name":"Govind","patient_id":"Jsc3253","location":"Machine shop&Line5&6","item_name":"Chips cut","qty":null,"remarks":null,"filled_by":null,"filled_by_name":"Imported from Excel","filled_by_emp_id":null,"created_at":"2026-12-02T10:00:00.000Z"},{"id":3,"entry_date":"2026-12-02","zone":"Zone-1subzone1","patient_name":"Deshraj","patient_id":"BT222","location":"Machine shop&Line5&6","item_name":"Top finger","qty":null,"remarks":null,"filled_by":null,"filled_by_name":"Imported from Excel","filled_by_emp_id":null,"created_at":"2026-12-02T10:00:00.000Z"},{"id":4,"entry_date":"2026-12-02","zone":"Zone-1subzone4","patient_name":"Ajay kumar","patient_id":"jsc3207","location":"Machine shop&Line2","item_name":"Finger cut","qty":null,"remarks":null,"filled_by":null,"filled_by_name":"Imported from Excel","filled_by_emp_id":null,"created_at":"2026-12-02T10:00:00.000Z"},{"id":5,"entry_date":"2026-12-02","zone":"Zone-2subzone1","patient_name":"Chandrapal","patient_id":"BT61","location":"Ev-Shed-Arya","item_name":"Hand cut","qty":null,"remarks":null,"filled_by":null,"filled_by_name":"Imported from Excel","filled_by_emp_id":null,"created_at":"2026-12-02T10:00:00.000Z"},{"id":6,"entry_date":"2026-12-02","zone":"Zone-2subzone1","patient_name":"Maura","patient_id":"Ar34","location":"Ev-Shed-Arya","item_name":"Fiver","qty":null,"remarks":null,"filled_by":null,"filled_by_name":"Imported from Excel","filled_by_emp_id":null,"created_at":"2026-12-02T10:00:00.000Z"},{"id":7,"entry_date":"2026-12-03","zone":"Zone-2subzone1","patient_name":"Amit kumar","patient_id":"Rsk50","location":"Ev-Shed-Arya","item_name":"Fiver","qty":null,"remarks":null,"filled_by":null,"filled_by_name":"Imported from Excel","filled_by_emp_id":null,"created_at":"2026-12-03T10:00:00.000Z"},{"id":8,"entry_date":"2026-12-03","zone":"Zone-1subzone2","patient_name":"Ajay kumar","patient_id":"jsc3207","location":"Machine shop Line1&2","item_name":"Hadik","qty":null,"remarks":null,"filled_by":null,"filled_by_name":"Imported from Excel","filled_by_emp_id":null,"created_at":"2026-12-03T10:00:00.000Z"},{"id":9,"entry_date":"2026-12-04","zone":"Zone-2subzone2","patient_name":"Akhil","patient_id":"34","location":"Ev-Shed-Arya Spicer+JLR","item_name":"Finger cut","qty":null,"remarks":null,"filled_by":null,"filled_by_name":"Imported from Excel","filled_by_emp_id":null,"created_at":"2026-12-04T10:00:00.000Z"},{"id":10,"entry_date":"2026-12-04","zone":"Zone-1subzone2","patient_name":"Rahul","patient_id":"Jsc554","location":"Machine shop Line1&2","item_name":"fever","qty":null,"remarks":null,"filled_by":null,"filled_by_name":"Imported from Excel","filled_by_emp_id":null,"created_at":"2026-12-04T10:00:00.000Z"},{"id":11,"entry_date":"2026-12-03","zone":"Zone-2subzone1","patient_name":"Pram Pal","patient_id":"BT-Ev182","location":"Ev-shed-Arya","item_name":"Finger cut","qty":null,"remarks":null,"filled_by":null,"filled_by_name":"Imported from Excel","filled_by_emp_id":null,"created_at":"2026-12-03T10:00:00.000Z"},{"id":12,"entry_date":"2026-12-04","zone":"Zone-2subzone1","patient_name":"Deshraj","patient_id":"BT-Ev222","location":"Ev-shed-Arya","item_name":"Finger cut","qty":null,"remarks":null,"filled_by":null,"filled_by_name":"Imported from Excel","filled_by_emp_id":null,"created_at":"2026-12-04T10:00:00.000Z"},{"id":13,"entry_date":"2026-12-04","zone":"Zone-1subzone-2","patient_name":"Rahul kumar","patient_id":"jsc554","location":"Machine shop Line1&2","item_name":"Fiver","qty":null,"remarks":null,"filled_by":null,"filled_by_name":"Imported from Excel","filled_by_emp_id":null,"created_at":"2026-12-04T10:00:00.000Z"},{"id":14,"entry_date":"2026-12-05","zone":"Zone-1subzone-1","patient_name":"Deepak","patient_id":"jcs3228","location":"Machine shop Line5&6","item_name":"Chips cut","qty":null,"remarks":null,"filled_by":null,"filled_by_name":"Imported from Excel","filled_by_emp_id":null,"created_at":"2026-12-05T10:00:00.000Z"},{"id":15,"entry_date":"2026-12-06","zone":"Zone-1","patient_name":"Ramesh","patient_id":"JSC3301","location":"1000TN","item_name":"Bandage","qty":2,"remarks":"Minor cut on palm","filled_by":"u-zl1","filled_by_name":"Sumit","filled_by_emp_id":"291","created_at":"2026-12-06T09:30:00.000Z"},{"id":16,"entry_date":"2026-12-07","zone":"Zone-2","patient_name":"Mohan","patient_id":"BT-77","location":"Store area","item_name":"Antiseptic cream","qty":1,"remarks":null,"filled_by":"u-zl2","filled_by_name":"Pankaj","filled_by_emp_id":"1837","created_at":"2026-12-07T11:10:00.000Z"}],
       perfParams:[["Housekeeping & 5S",20,"daily:Housekeeping & 5S"],["Safety Compliance",25,"daily:Safety & Security"],["Material Management",15,"daily:Material Management"],["Manpower Discipline",10,"daily:Manpower & Discipline"],["Maintenance & Facility Management",10,"daily:Facility & Maintenance"],["Corrective Action Closure",10,"weekly"],["Reporting & Coordination",10,"daily:General Administration"]].map((x,i)=>({id:i+1,sno:i+1,name:x[0],weight:x[1],source:x[2],remarks:"",active:true}))
     };
   }
@@ -362,7 +366,7 @@ const demoApi = {
   async init(){},
   async currentUser(){
     const db=demoStore.db; const u=db.users.find(x=>x.id===db.session);
-    return (u && u.active!==false) ? {id:u.id,email:u.email,name:u.full_name,role:u.role,checklist_access:!!u.checklist_access,issues_view:!!u.issues_view,checklist_sections:u.checklist_sections||null,phone:u.phone||"",department:u.department||"",
+    return (u && u.active!==false) ? {id:u.id,email:u.email,name:u.full_name,role:u.role,checklist_access:!!u.checklist_access,issues_view:!!u.issues_view,checklist_sections:u.checklist_sections||null,phone:u.phone||"",department:u.department||"",emp_id:u.emp_id||"",zone_location:u.zone_location||"",line_location:u.line_location||"",
       must_change_pw: u.role!=="admin" && !!u.checklist_access && !u.pw_changed} : null;
   },
   async signIn(email,pw){
@@ -409,7 +413,7 @@ const demoApi = {
   async listProfiles(){ return demoStore.db.users.map(u=>({id:u.id,email:u.email,full_name:u.full_name,role:u.role,active:u.active!==false,checklist_access:!!u.checklist_access,issues_view:!!u.issues_view,phone:u.phone||"",department:u.department||"",emp_id:u.emp_id||"",zone_location:u.zone_location||"",line_location:u.line_location||"",checklist_sections:u.checklist_sections||null})); },
   async register({name,phone,emp_id,department,password}){
     const db=demoStore.db, email=toEmail(name);
-    if(db.users.some(u=>u.email===email)) throw new Error("This name is already registered. If it is you, sign in. Otherwise add your surname or a number (e.g. "+name+" 2).");
+    if(db.users.some(u=>u.email===email)) throw new Error("Already Registered. Please sign in with your name and password."); if(0) throw new Error(""+name+" 2).");
     const u={id:uid(),email,password,full_name:name,role:"employee",checklist_access:false,phone,emp_id,department,active:true,pw_changed:true}; db.users.push(u); db.session=u.id; demoStore.save();
   },
   async listIssues(mine){ const db=demoStore.db; const me=db.session; const me_u=db.users.find(u=>u.id===me)||{};
@@ -449,6 +453,13 @@ const demoApi = {
   async savePerfEval(row){ const db=demoStore.db; const now=new Date().toISOString(); const e=db.perfEvals.find(x=>x.leader_id===row.leader_id&&x.month===row.month);
     if(e) Object.assign(e,row,{updated_at:now}); else db.perfEvals.push({...row,id:uid(),created_at:now,updated_at:now}); demoStore.save(); },
   async deletePerfEval(id){ const db=demoStore.db; db.perfEvals=db.perfEvals.filter(e=>e.id!==id); demoStore.save(); },
+  async listFirstAid(mine){ const db=demoStore.db; const me=db.users.find(u=>u.id===db.session)||{}; const staff=me.role==="admin"||me.role==="manager";
+    return JSON.parse(JSON.stringify((db.firstAid||[]).filter(r=>(mine||!staff)?r.filled_by===me.id:true))); },
+  async createFirstAid(row){ const db=demoStore.db; const me=db.users.find(u=>u.id===db.session); if(!db.firstAid){ db.firstAid=[]; db.nextFaId=1; }
+    db.firstAid.push({...row,id:db.nextFaId++,filled_by:me.id,filled_by_name:me.full_name,filled_by_emp_id:me.emp_id||null,created_at:new Date().toISOString()}); demoStore.save(); },
+  async updateFirstAid(id,patch){ const db=demoStore.db; const me=db.users.find(u=>u.id===db.session); if(!me||me.role!=="admin") throw new Error("Only the Admin can edit entries.");
+    Object.assign(db.firstAid.find(r=>r.id===id),patch,{updated_at:new Date().toISOString(),updated_by_name:me.full_name}); demoStore.save(); },
+  async deleteFirstAid(id){ const db=demoStore.db; db.firstAid=db.firstAid.filter(r=>r.id!==id); demoStore.save(); },
   async setLogin(id,email){ const db=demoStore.db; if(db.users.some(u=>u.email===email&&u.id!==id)) throw new Error("This sign-in name is already used by someone else.");
     db.users.find(u=>u.id===id).email=email; demoStore.save(); }
 };
@@ -461,13 +472,14 @@ function friendlyAuth(m){
   m=String(m||"");
   if(/invalid login credentials/i.test(m)) return "Wrong name or password.";
   if(/banned/i.test(m)) return "Your account is disabled. Please contact the admin.";
-  if(/already registered|already been registered|already exists/i.test(m)) return "This name is already registered. If it is you, sign in. Otherwise add your surname or a number.";
+  if(/already registered|already been registered|already exists/i.test(m)) return "Already Registered. Please sign in with your name and password.";
   if(/database error saving new user/i.test(m)) return "Could not create the login. Ask the admin to run the latest supabase-setup.sql.";
   if(/rate limit/i.test(m)) return "Too many attempts. Wait a few minutes and try again (or switch off 'Confirm email' in Supabase).";
   if(/password/i.test(m) && /(6|short|weak)/i.test(m)) return "Password must be at least 6 characters.";
   if(/email/i.test(m) && /invalid/i.test(m)) return "This name could not be used as a login. Try adding your surname.";
   return m;
 }
+function faChk(r){ if(r.error && /first_aid|schema cache/i.test(r.error.message||"")) throw new Error("First-aid table not found. Run the latest supabase-setup.sql in Supabase first."); return chk(r); }
 function chk(r){ if(r.error){ const e=new Error(r.error.message||"Database error"); if(r.error.code==="23505") e.dup=true; throw e; } return r.data; }
 const liveApi = {
   async init(){
@@ -487,7 +499,7 @@ const liveApi = {
     if(r.error){ await sb.auth.signOut(); throw new Error("Could not read your profile ("+r.error.message+"). Run supabase-setup.sql again in Supabase, then sign in again."); }
     const p=r.data;
     if(!p || p.active===false){ await sb.auth.signOut(); throw new Error(p ? "Your account is disabled. Please contact the admin." : "Your account is not set up. Please contact the admin."); }
-    return {id:u.id,email:u.email,name:p.full_name||u.email,role:p.role||"employee",checklist_access:!!p.checklist_access,issues_view:!!p.issues_view,checklist_sections:p.checklist_sections||null,phone:p.phone||"",department:p.department||"",
+    return {id:u.id,email:u.email,name:p.full_name||u.email,role:p.role||"employee",checklist_access:!!p.checklist_access,issues_view:!!p.issues_view,checklist_sections:p.checklist_sections||null,phone:p.phone||"",department:p.department||"",emp_id:p.emp_id||"",zone_location:p.zone_location||"",line_location:p.line_location||"",
       must_change_pw: p.role!=="admin" && !!p.checklist_access && !p.password_changed_at};
   },
   async signIn(email,pw){
@@ -569,6 +581,11 @@ const liveApi = {
   async listPerfEvals(month){ return chk(await sb.from("perf_evals").select("*").eq("month",month)); },
   async savePerfEval(row){ chk(await sb.from("perf_evals").upsert({...row, updated_at:new Date().toISOString()},{onConflict:"leader_id,month"})); },
   async deletePerfEval(id){ chk(await sb.from("perf_evals").delete().eq("id",id)); },
+  async listFirstAid(mine){ let q=sb.from("first_aid").select("*").order("entry_date",{ascending:false}).order("id",{ascending:false});
+    if(mine) q=q.eq("filled_by",S.user.id); return faChk(await q); },
+  async createFirstAid(row){ faChk(await sb.from("first_aid").insert(row)); },
+  async updateFirstAid(id,patch){ const d=faChk(await sb.from("first_aid").update(patch).eq("id",id).select("id")); if(!d||!d.length) throw new Error("Only the Admin can edit entries."); },
+  async deleteFirstAid(id){ faChk(await sb.from("first_aid").delete().eq("id",id)); },
   async setLogin(id,email){ const r=await sb.rpc("admin_set_login",{target:id,new_email:email});
     if(r.error){ if(/function .*admin_set_login|schema cache/i.test(r.error.message)) throw new Error("Run the latest supabase-setup.sql in Supabase first."); throw new Error(r.error.message); } },
   async signOut(){ await sb.auth.signOut(); },
@@ -609,8 +626,8 @@ const S = {
 const isAdmin = () => !!S.user && S.user.role==="admin";
 const isStaff = () => !!S.user && (S.user.role==="admin" || S.user.role==="manager");
 const canViewIssues = () => !!S.user && (S.user.role==="admin" || !!S.user.issues_view);
-const hasChecklist = () => !!S.user && (S.user.role==="admin" || !!S.user.checklist_access);
-const ROLE_PILL = {admin:"ADMIN", manager:"MANAGER", employee:"EMPLOYEE"};
+const hasChecklist = () => !!S.user && (S.user.role==="admin" || (S.user.role==="employee" && !!S.user.checklist_access));
+const ROLE_PILL = {admin:"Admin", manager:"Manager", employee:"Employee"};
 
 /* =====================================================================
    Boot / auth
@@ -718,8 +735,8 @@ $("#pwLink").addEventListener("click", ()=>{
 async function enterApp(){
   if(S.user && S.user.must_change_pw){ if(!(await forcePasswordChange())) return; }
   $("#loginView").classList.add("hidden"); $("#appView").classList.remove("hidden");
-  $("#whoName").textContent=S.user.name; $("#whoEmail").textContent="Signs in as: "+loginName(S.user.email);
-  $("#whoRole").textContent=(ROLE_PILL[S.user.role]||"EMPLOYEE")+(hasChecklist()&&!isAdmin()?" · CHECKLIST":"");
+  $("#whoName").textContent=S.user.name; $("#whoEmail").textContent=S.user.emp_id?"Emp ID: "+S.user.emp_id:"";
+  $("#whoRole").textContent=ROLE_PILL[S.user.role]||"Employee";
   $$(".chk-only").forEach(e=>e.classList.toggle("hidden",!hasChecklist()));
   $$(".staff-only").forEach(e=>e.classList.toggle("hidden",!isStaff()));
   $("#pwLink").classList.toggle("hidden",!isAdmin());   // only Admin may change passwords
@@ -731,13 +748,14 @@ async function reloadTasks(){ try{ S.tasks = await api.listTasks(); }catch(e){ S
 
 $("#nav").addEventListener("click", e=>{ const v=e.target.dataset && e.target.dataset.view; if(v) go(v); });
 async function go(view){
-  if(view==="checklist" && !hasChecklist()) view="issues";
+  if((view==="checklist"||view==="firstaid") && !hasChecklist()) view="issues";
   if(view==="master" && !isStaff()) view="issues";
   S.view=view;
   $$("#nav a").forEach(a=>a.classList.toggle("on",a.dataset.view===view));
-  ["issues","checklist","master"].forEach(v=>$("#view-"+v).classList.toggle("hidden",v!==view));
+  ["issues","checklist","firstaid","master"].forEach(v=>$("#view-"+v).classList.toggle("hidden",v!==view));
   if(view==="issues") renderIssues();
   if(view==="checklist") renderChecklist();
+  if(view==="firstaid") renderFirstAid();
   if(view==="master") renderMaster();
 }
 
@@ -894,17 +912,22 @@ document.addEventListener("click", e=>{ const p=$(".popup"); if(p && !e.target.c
 const R = { from:addDays(todayStr(),-30), to:todayStr(), freq:"All", q:"", list:[] };
 async function renderRecords(box){
   box.innerHTML='<div class="page-head"><h2 style="font-size:17px">Submitted checklists</h2><button class="btn" id="rCsv">&#11015; Download CSV</button></div>'+
-    '<div class="card"><div class="toolbar">'+
-    '<input type="text" id="rQ" class="grow" placeholder="Search name, department, task, remarks…" value="'+esc(R.q)+'" style="max-width:320px">'+
-    '<label class="help">From <input type="date" id="rFrom" value="'+esc(R.from)+'" style="width:auto"></label>'+
-    '<label class="help">To <input type="date" id="rTo" value="'+esc(R.to)+'" style="width:auto"></label>'+
-    '<select id="rFreq" style="width:auto"><option>All</option>'+FREQS.map(f=>'<option'+(R.freq===f?' selected':'')+'>'+f+'</option>').join("")+'</select>'+
-    '<button class="btn ghost" id="rAll">All dates</button></div><div id="rBody"><div class="empty">Loading…</div></div></div>';
-  $("#rFrom").onchange=e=>{ R.from=e.target.value; loadRecords(); };
-  $("#rTo").onchange=e=>{ R.to=e.target.value; loadRecords(); };
-  $("#rFreq").onchange=e=>{ R.freq=e.target.value; drawRecords(); };
-  $("#rQ").oninput=e=>{ R.q=e.target.value; drawRecords(); };
-  $("#rAll").onclick=()=>{ R.from=""; R.to=""; $("#rFrom").value=""; $("#rTo").value=""; loadRecords(); };
+    '<div class="card"><div class="toolbar"><div class="filter-wrap"><button class="btn ghost" id="rFilterBtn">&#9660; Filter<span id="rFCount"></span></button></div></div>'+
+    '<div id="rBody"><div class="empty">Loading…</div></div></div>';
+  const fcount=()=>{ const n=[R.q.trim(),R.from,R.to,R.freq!=="All"?1:""].filter(Boolean).length; $("#rFCount").textContent=n?" ("+n+")":""; };
+  $("#rFilterBtn").onclick=()=>{
+    const wrap=$("#rFilterBtn").parentElement, old=$(".popup",wrap); if(old){ old.remove(); return; }
+    const pp=document.createElement("div"); pp.className="popup"; pp.style.left="0"; pp.style.right="auto"; pp.style.width="320px";
+    pp.innerHTML='<div class="field"><label>Search</label><input type="text" id="rfQ" value="'+esc(R.q)+'" placeholder="Name, department, task, remarks…"></div>'+
+      '<div class="field"><label>Frequency</label><select id="rfF"><option>All</option>'+FREQS.map(f=>'<option'+(R.freq===f?' selected':'')+'>'+f+'</option>').join("")+'</select></div>'+
+      '<div class="grid2"><div class="field"><label>From</label><input type="date" id="rfFrom" value="'+esc(R.from)+'"></div><div class="field"><label>To</label><input type="date" id="rfTo" value="'+esc(R.to)+'"></div></div>'+
+      '<div class="row"><button class="btn ghost small" id="rfAll">All dates</button><button class="btn ghost small" id="rfX">Cancel</button><button class="btn small" id="rfOk">Apply</button></div>';
+    wrap.appendChild(pp);
+    $("#rfX",pp).onclick=()=>pp.remove();
+    $("#rfAll",pp).onclick=()=>{ $("#rfFrom",pp).value=""; $("#rfTo",pp).value=""; };
+    $("#rfOk",pp).onclick=()=>{ R.q=$("#rfQ",pp).value; R.freq=$("#rfF",pp).value; R.from=$("#rfFrom",pp).value; R.to=$("#rfTo",pp).value; pp.remove(); fcount(); loadRecords(); };
+  };
+  fcount();
   $("#rCsv").onclick=downloadCsv;
   loadRecords();
 }
@@ -1226,12 +1249,163 @@ async function loadMyIssues(){
 }
 
 /* =====================================================================
+   FIRST-AID MONITORING (zone leaders fill; Admin & Civil see the report)
+   ===================================================================== */
+const FA_ITEMS=["Bandage","Band-aid","Cotton","Gauze pad","Antiseptic liquid","Antiseptic cream","Burn cream","Eye drop","Pain relief spray","Paracetamol tablet","ORS","Micropore tape"];
+const faQty = q => (q===null||q===undefined||q==="") ? "" : String(Number(q));
+function faSort(l){ return l.sort((a,b)=>(b.entry_date||"").localeCompare(a.entry_date||"")||(b.id-a.id)); }
+async function renderFirstAid(){
+  const box=$("#view-firstaid"); const u=S.user;
+  box.innerHTML='<div class="page-head"><h2>First-aid Monitoring</h2></div>'+
+    '<div class="card" style="margin-bottom:16px"><div class="toolbar"><b>Add first-aid entry</b><span class="help">Fields marked <span class="req">*</span> are required</span></div>'+
+    '<form id="faForm" style="padding:14px" novalidate><div class="igrid3">'+
+      '<div class="field"><label for="faDate">Date <span class="req">*</span></label><input type="date" id="faDate" value="'+todayStr()+'" max="'+todayStr()+'"></div>'+
+      '<div class="field"><label for="faZone">Zone/Sub-Zone <span class="req">*</span></label><input type="text" id="faZone" list="faZoneList" value="'+esc(u.zone_location||"")+'" placeholder="e.g. Zone-1/Subzone-2"><datalist id="faZoneList"></datalist></div>'+
+      '<div class="field"><label for="faLoc">Location <span class="req">*</span></label><input type="text" id="faLoc" list="faLocList" value="'+esc(u.line_location||"")+'" placeholder="e.g. Machine shop Line 1&amp;2"><datalist id="faLocList"></datalist></div>'+
+      '<div class="field"><label for="faPName">Patient Name <span class="req">*</span></label><input type="text" id="faPName"></div>'+
+      '<div class="field"><label for="faPId">Patient ID <span class="req">*</span></label><input type="text" id="faPId" placeholder="Emp / Gate pass ID"></div>'+
+      '<div class="field"><label for="faItem">First-aid Name <span class="req">*</span></label><input type="text" id="faItem" list="faItemList" placeholder="e.g. Bandage"><datalist id="faItemList"></datalist></div>'+
+      '<div class="field"><label for="faQty">First-aid Qty. <span class="req">*</span></label><input type="number" id="faQty" min="0.01" step="any" inputmode="decimal" placeholder="e.g. 1"></div>'+
+      '<div class="field" style="grid-column:span 2"><label for="faRem">Remarks (Optional)</label><input type="text" id="faRem" placeholder="Injury / illness, treatment given…"></div>'+
+    '</div>'+
+    '<div class="foot" style="padding:4px 0 0"><span class="msg" id="faMsg"></span><button class="btn" type="submit" id="faBtn">Save entry</button></div>'+
+    '</form></div>'+
+    '<div class="card"><div class="toolbar"><b>My entries</b><span class="grow"></span><button class="btn ghost small" id="faRefresh">Refresh</button></div><div id="faMine"><div class="empty">Loading…</div></div></div>';
+  $("#faRefresh").onclick=loadMyFirstAid;
+  $("#faForm").addEventListener("submit", async e=>{
+    e.preventDefault(); const msg=$("#faMsg");
+    const v={ entry_date:$("#faDate").value, zone:$("#faZone").value.trim(), location:$("#faLoc").value.trim(), patient_name:$("#faPName").value.trim(),
+      patient_id:$("#faPId").value.trim(), item_name:$("#faItem").value.trim(), qty:$("#faQty").value.trim(), remarks:$("#faRem").value.trim()||null };
+    const bad=[];
+    if(!v.entry_date || v.entry_date>todayStr()) bad.push("faDate");
+    if(!v.zone) bad.push("faZone"); if(!v.location) bad.push("faLoc");
+    if(!v.patient_name) bad.push("faPName"); if(!v.patient_id) bad.push("faPId"); if(!v.item_name) bad.push("faItem");
+    if(!(Number(v.qty)>0)) bad.push("faQty");
+    ["faDate","faZone","faLoc","faPName","faPId","faItem","faQty"].forEach(id=>$("#"+id).closest(".field").classList.toggle("bad",bad.includes(id)));
+    if(bad.length){ msg.className="msg err"; msg.textContent=bad.length===1&&bad[0]==="faQty"?"Enter the quantity used (a number more than 0).":"Please fill the fields marked in red."; $("#"+bad[0]).focus(); return; }
+    v.qty=Number(v.qty);
+    const b=$("#faBtn"); b.disabled=true; msg.className="msg"; msg.textContent="Saving…";
+    try{
+      await api.createFirstAid(v);
+      msg.className="msg ok"; msg.textContent="Entry saved.";
+      ["faPName","faPId","faItem","faQty","faRem"].forEach(id=>$("#"+id).value="");
+      toast("First-aid entry saved"); loadMyFirstAid();
+    }catch(err){ msg.className="msg err"; msg.textContent="Could not save: "+err.message; }
+    b.disabled=false;
+  });
+  loadMyFirstAid();
+}
+function faRowsHtml(list, opts){
+  opts=opts||{};
+  return '<div class="tbl-wrap"><table><thead><tr><th>Sl. No.</th><th>Date</th><th>Zone/Sub-Zone</th><th>Patient Name</th><th>Patient ID</th><th>Location</th><th>First-aid Name</th><th>First-aid Qty.</th><th>Remarks</th>'+
+    (opts.by?'<th>Filled by (Zone Leader)</th>':'')+(opts.edit?'<th>Actions</th>':'')+'</tr></thead><tbody>'+
+    list.map(r=>'<tr><td class="id">'+esc(r.id)+'</td><td class="nowrap">'+esc(fmtDate(r.entry_date))+'</td><td>'+esc(r.zone)+'</td><td>'+esc(r.patient_name)+'</td><td class="nowrap">'+esc(r.patient_id)+'</td>'+
+      '<td>'+esc(r.location)+'</td><td>'+esc(r.item_name)+'</td><td style="text-align:center">'+(faQty(r.qty)?esc(faQty(r.qty)):'<span class="help">—</span>')+'</td><td>'+esc(r.remarks||"")+'</td>'+
+      (opts.by?'<td class="nowrap"><b>'+esc(r.filled_by_name||"—")+'</b>'+(r.filled_by_emp_id?'<br><span class="help">Emp ID: '+esc(r.filled_by_emp_id)+'</span>':'')+'</td>':'')+
+      (opts.edit?'<td style="text-align:center"><button class="gear" data-fa="'+esc(r.id)+'" title="Edit" aria-label="Edit entry '+esc(r.id)+'">'+GEAR+'</button></td>':'')+'</tr>').join("")+
+    '</tbody></table></div>';
+}
+async function loadMyFirstAid(){
+  const box=$("#faMine"); if(!box) return;
+  let list=[]; try{ list=faSort(await api.listFirstAid(true)); }catch(e){ box.innerHTML='<div class="empty msg err">Could not load: '+esc(e.message)+'</div>'; return; }
+  const fill=(id,vals)=>{ const dl=$("#"+id); if(dl) dl.innerHTML=Array.from(new Set(vals.filter(Boolean))).map(x=>'<option value="'+esc(x)+'">').join(""); };
+  fill("faZoneList",[S.user.zone_location].concat(list.map(r=>r.zone)));
+  fill("faLocList",[S.user.line_location].concat(list.map(r=>r.location)));
+  fill("faItemList",list.map(r=>r.item_name).concat(FA_ITEMS));
+  box.innerHTML=list.length?faRowsHtml(list):'<div class="empty">You have not made any first-aid entries yet.</div>';
+}
+
+/* ----- Monitoring & Consumption Report (Master) ----- */
+const FR = { q:"", zone:"All", from:"", to:"", list:[], loaded:false };
+function faFiltered(){
+  const q=FR.q.trim().toLowerCase();
+  return FR.list.filter(r=>(FR.zone==="All"||r.zone===FR.zone)&&(!FR.from||r.entry_date>=FR.from)&&(!FR.to||r.entry_date<=FR.to)&&
+    (!q||[r.id,r.patient_name,r.patient_id,r.location,r.item_name,r.remarks,r.filled_by_name,r.filled_by_emp_id].join(" ").toLowerCase().includes(q)));
+}
+async function renderFaReport(kind, box){
+  if(!FR.loaded){ FR.from=monthNow()+"-01"; FR.to=""; FR.loaded=true; }
+  box.innerHTML='<div class="toolbar wrapbar" style="padding:0 0 12px"><div class="filter-wrap"><button class="btn ghost" id="frFilterBtn">&#9660; Filter<span id="frFCount"></span></button></div>'+
+    '<span class="help" id="frRange"></span><span class="grow"></span><button class="btn" id="frCsv">&#11015; Download CSV</button></div>'+
+    '<div class="dash" id="frCards" style="grid-template-columns:repeat(4,minmax(0,1fr))"></div><div id="frBody"><div class="card"><div class="empty">Loading…</div></div></div>';
+  $("#frFilterBtn").onclick=()=>{
+    const wrap=$("#frFilterBtn").parentElement, old=$(".popup",wrap); if(old){ old.remove(); return; }
+    const zones=Array.from(new Set(FR.list.map(r=>r.zone).filter(Boolean))).sort();
+    const pp=document.createElement("div"); pp.className="popup"; pp.style.left="0"; pp.style.right="auto"; pp.style.width="320px";
+    pp.innerHTML='<div class="field"><label>Search</label><input type="text" id="ffQ" value="'+esc(FR.q)+'" placeholder="Patient, ID, location, first-aid, zone leader…"></div>'+
+      '<div class="field"><label>Zone/Sub-Zone</label><select id="ffZ"><option value="All">All</option>'+zones.map(z=>'<option'+(FR.zone===z?' selected':'')+'>'+esc(z)+'</option>').join("")+'</select></div>'+
+      '<div class="grid2"><div class="field"><label>From</label><input type="date" id="ffF" value="'+esc(FR.from)+'"></div><div class="field"><label>To</label><input type="date" id="ffT" value="'+esc(FR.to)+'"></div></div>'+
+      '<div class="row"><button class="btn ghost small" id="ffAll">All dates</button><button class="btn ghost small" id="ffX">Cancel</button><button class="btn small" id="ffOk">Apply</button></div>';
+    wrap.appendChild(pp);
+    $("#ffX",pp).onclick=()=>pp.remove();
+    $("#ffAll",pp).onclick=()=>{ $("#ffF",pp).value=""; $("#ffT",pp).value=""; };
+    $("#ffOk",pp).onclick=()=>{ FR.q=$("#ffQ",pp).value; FR.zone=$("#ffZ",pp).value; FR.from=$("#ffF",pp).value; FR.to=$("#ffT",pp).value; pp.remove(); draw(); };
+  };
+  $("#frCsv").onclick=()=>{ const l=faFiltered(); if(!l.length) return toast("Nothing to download for these filters");
+    if(kind==="usage"){ const g=faGroup(l,"item_name"); saveCsv("first-aid-consumption_"+todayStr()+".csv",["First-aid Name","Cases","Total Qty."],g.map(x=>[x.key,x.cases,x.qty])); }
+    else saveCsv("first-aid-monitoring_"+todayStr()+".csv",["Sl. No.","Date","Zone/Sub-Zone","Patient Name","Patient ID","Location","First-aid Name","First-aid Qty.","Remarks","Filled by","Filled by Emp ID","Entered at"],
+      l.map(r=>[r.id,r.entry_date,r.zone,r.patient_name,r.patient_id,r.location,r.item_name,faQty(r.qty),r.remarks,r.filled_by_name,r.filled_by_emp_id,fmtDT(r.created_at)])); };
+  $("#frBody").onclick=e=>{ const g=e.target.closest("[data-fa]"); if(!g||!isAdmin()) return; const r=FR.list.find(x=>String(x.id)===g.dataset.fa); if(r) openFaEdit(r); };
+  function draw(){
+    const l=faFiltered(), n=[FR.q.trim(),FR.zone!=="All"?1:"",FR.from,FR.to].filter(Boolean).length;
+    if(!$("#frBody")) return;
+    $("#frFCount").textContent=n?" ("+n+")":"";
+    $("#frRange").textContent=(FR.from||FR.to)?(FR.from?fmtDate(FR.from):"Start")+" – "+(FR.to?fmtDate(FR.to):"Today"):"All dates";
+    const tq=l.reduce((a,r)=>a+(Number(r.qty)||0),0);
+    $("#frCards").innerHTML=[["Entries",l.length],["Patients",new Set(l.map(r=>(r.patient_id||r.patient_name||"").toLowerCase())).size],["First-aid items",new Set(l.map(r=>(r.item_name||"").toLowerCase())).size],["Total Qty. used",Math.round(tq*100)/100]]
+      .map(c=>'<div class="dcard" style="cursor:default"><span class="dl">'+c[0]+'</span><span class="dn">'+c[1]+'</span></div>').join("");
+    if(kind==="usage"){
+      const tbl=(title,key,label)=>{ const g=faGroup(l,key); return '<div class="card" style="margin-bottom:14px"><div class="toolbar"><b>'+title+'</b></div>'+(g.length?
+        '<div class="tbl-wrap"><table><thead><tr><th>'+label+'</th><th style="text-align:center">Cases</th><th style="text-align:center">Total Qty.</th></tr></thead><tbody>'+
+        g.map(x=>'<tr><td>'+esc(x.key||"—")+'</td><td style="text-align:center">'+x.cases+'</td><td style="text-align:center">'+x.qty+'</td></tr>').join("")+
+        '<tr class="totrow"><td style="text-align:right"><b>Total</b></td><td style="text-align:center"><b>'+l.length+'</b></td><td style="text-align:center"><b>'+Math.round(tq*100)/100+'</b></td></tr></tbody></table></div>':'<div class="empty">No entries for these filters.</div>')+'</div>'; };
+      $("#frBody").innerHTML=tbl("Consumption by First-aid Name","item_name","First-aid Name")+tbl("By Zone/Sub-Zone","zone","Zone/Sub-Zone")+tbl("By Zone Leader","filled_by_name","Filled by (Zone Leader)");
+    } else {
+      $("#frBody").innerHTML='<div class="card">'+(l.length?faRowsHtml(l,{by:true,edit:isAdmin()}):'<div class="empty">No entries for these filters.</div>')+'</div>';
+    }
+  }
+  try{ FR.list=faSort(await api.listFirstAid(false)); draw(); }
+  catch(e){ const b=$("#frBody"); if(b) b.innerHTML='<div class="card"><div class="empty msg err">Could not load: '+esc(e.message)+'</div></div>'; }
+  FR.redraw=draw;
+}
+function faGroup(l,key){
+  const m=new Map();
+  l.forEach(r=>{ const label=String(r[key]||"").trim(), k=label.toLowerCase(); const x=m.get(k)||{key:label,cases:0,qty:0}; x.cases++; x.qty+=Number(r.qty)||0; m.set(k,x); });
+  return Array.from(m.values()).map(x=>({...x,qty:Math.round(x.qty*100)/100})).sort((a,b)=>b.qty-a.qty||b.cases-a.cases||a.key.localeCompare(b.key));
+}
+function openFaEdit(r){
+  const f=(id,label,val,type,extra)=>'<div class="field"><label for="'+id+'">'+label+'</label><input type="'+(type||"text")+'" id="'+id+'" value="'+esc(val==null?"":val)+'"'+(extra||"")+'></div>';
+  const m=openModal('<h3>First-aid entry Sl. No. '+esc(r.id)+'</h3><div class="body">'+
+    '<p class="help" style="margin-top:0">Filled by <b>'+esc(r.filled_by_name||"—")+'</b>'+(r.filled_by_emp_id?' (Emp ID: '+esc(r.filled_by_emp_id)+')':'')+(r.created_at?' on '+esc(fmtDT(r.created_at)):'')+'</p>'+
+    '<div class="grid2">'+f("eDate","Date",r.entry_date,"date")+f("eZone","Zone/Sub-Zone",r.zone)+f("ePName","Patient Name",r.patient_name)+f("ePId","Patient ID",r.patient_id)+
+      f("eLoc","Location",r.location)+f("eItem","First-aid Name",r.item_name)+f("eQty","First-aid Qty.",faQty(r.qty),"number",' min="0" step="any"')+f("eRem","Remarks (Optional)",r.remarks)+'</div>'+
+    (r.updated_at?'<p class="help">Last edited by '+esc(r.updated_by_name||"—")+' on '+esc(fmtDT(r.updated_at))+'</p>':'')+
+    '<p class="msg err" id="eMsg"></p></div>'+
+    '<div class="actions"><button class="btn danger" id="eDel" style="margin-right:auto">Delete</button><button class="btn ghost" id="eC">Cancel</button><button class="btn" id="eS">Save</button></div>', true);
+  $("#eC",m.el).onclick=m.close;
+  $("#eS",m.el).onclick=async ()=>{
+    const g=id=>$("#"+id,m.el).value.trim();
+    const p={ entry_date:g("eDate"), zone:g("eZone"), patient_name:g("ePName"), patient_id:g("ePId"), location:g("eLoc"), item_name:g("eItem"), qty:g("eQty")===""?null:Number(g("eQty")), remarks:g("eRem")||null };
+    if(!p.entry_date||!p.zone||!p.patient_name||!p.patient_id||!p.location||!p.item_name){ $("#eMsg",m.el).textContent="Only Remarks and Qty. may be empty."; return; }
+    if(p.qty!==null && !(p.qty>=0)){ $("#eMsg",m.el).textContent="Qty. must be a number."; return; }
+    const b=$("#eS",m.el); b.disabled=true;
+    try{ await api.updateFirstAid(r.id,p); m.close(); toast("Entry "+r.id+" updated"); FR.list=faSort(await api.listFirstAid(false)); FR.redraw&&FR.redraw(); }
+    catch(e){ $("#eMsg",m.el).textContent="Could not save: "+e.message; b.disabled=false; }
+  };
+  $("#eDel",m.el).onclick=async ()=>{
+    if(!(await confirmBox("Delete first-aid entry Sl. No. "+r.id+" permanently? This can't be undone.","Delete",true))) return;
+    try{ await api.deleteFirstAid(r.id); m.close(); toast("Entry deleted"); FR.list=FR.list.filter(x=>x.id!==r.id); FR.redraw&&FR.redraw(); }
+    catch(e){ $("#eMsg",m.el).textContent=e.message; }
+  };
+}
+
+/* =====================================================================
    MASTER (admin + managers)
    ===================================================================== */
 const ICONS={
   checklist:'<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 3v2h6V3M8.5 11l2 2 4-4M8.5 17h7"/></svg>',
   issues:'<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.4-.6-.6-2.4z"/></svg>',
   perf:'<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>',
+  firstaid:'<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="14" rx="2"/><path d="M9 6V4h6v2M12 10v6M9 13h6"/></svg>',
   users:'<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.5 3.4-5.5 6.5-5.5s5.7 2 6.5 5.5M16 4.5a3.5 3.5 0 0 1 0 7M18.5 14.8c1.6.8 2.7 2.6 3 5.2"/></svg>'
 };
 async function renderMaster(){
@@ -1240,12 +1414,14 @@ async function renderMaster(){
     '<button class="mcard" data-m="checklist"><span class="mi">'+ICONS.checklist+'</span><b>Manage Checklist</b><span class="help">'+(isAdmin()?'See every submitted checklist, edit records and the checklist tasks.':'See every submitted checklist.')+'</span><span class="mcount" id="mcC"></span></button>'+
     '<button class="mcard" data-m="issues"><span class="mi">'+ICONS.issues+'</span><b>Manage Issues</b><span class="help">See every Admin &amp; Civil issue and update TAT, dates, status and remarks.</span><span class="mcount" id="mcI"></span></button>'+
     '<button class="mcard" data-m="perf"><span class="mi">'+ICONS.perf+'</span><b>Zone Leader Performance Evaluation (Monthly)</b><span class="help">Max. Weightage % and each zone leader’s Weightage %, worked out from the “Yes” rows of their checklists.</span><span class="mcount" id="mcP"></span></button>'+
+    '<button class="mcard" data-m="firstaid"><span class="mi">'+ICONS.firstaid+'</span><b>Monitoring &amp; Consumption Report</b><span class="help">Every First-aid entry made by the zone leaders, with who filled it and how much was used.</span><span class="mcount" id="mcF"></span></button>'+
     (isAdmin()?'<button class="mcard" data-m="leaders"><span class="mi">'+ICONS.users+'</span><b>Zone Leaders</b><span class="help">Leader name, Emp ID, department, phone, zone and line location.</span><span class="mcount" id="mcZ"></span></button>'+
                '<button class="mcard" data-m="registered"><span class="mi">'+ICONS.users+'</span><b>Registered Users</b><span class="help">Everyone who registered on the website: name, Emp ID, phone, department.</span><span class="mcount" id="mcR"></span></button>':'')+
     '</div>';
   box.querySelector(".master-grid").onclick=e=>{ const c=e.target.closest(".mcard"); if(!c) return; openMaster(c.dataset.m); };
   try{ const l=await api.listIssues(false); const open=l.filter(i=>i.status!=="Completed").length; $("#mcI").textContent=l.length+" issue(s) · "+open+" open"; }catch(e){}
   try{ const s=await api.listSubmissions(todayStr(),todayStr()); $("#mcC").textContent=s.length+" checklist(s) submitted today"; }catch(e){}
+  try{ const f=await api.listFirstAid(false); const m=monthNow(); $("#mcF").textContent=f.length+" entr"+(f.length===1?"y":"ies")+" · "+f.filter(r=>(r.entry_date||"").startsWith(m)).length+" this month"; }catch(e){}
   try{ const pp=(await api.listPerfParams()).filter(x=>x.active!==false); $("#mcP").textContent=pp.length+" parameters · total "+Math.round(pp.reduce((a,x)=>a+Number(x.weight),0)*100)/100+"%"; }catch(e){}
   if(isAdmin()) try{ const p=await api.listProfiles(); $("#mcZ").textContent=p.filter(isZoneLeader).length+" zone leader(s)"; $("#mcR").textContent=p.filter(u=>!isZoneLeader(u)).length+" person(s)"; }catch(e){}
 }
@@ -1253,6 +1429,7 @@ function openMaster(which){
   if(which==="checklist") openBig("Manage Checklist", [{key:"records",label:"Submitted checklists",render:renderRecords}].concat(isAdmin()?[{key:"tasks",label:"Checklist tasks",render:renderTasks}]:[]));
   if(which==="issues") openBig("Manage Issues", [{key:"issues",label:"Issues",render:renderManageIssues}]);
   if(which==="perf") openBig("Zone Leader Performance Evaluation (Monthly)", [{key:"params",label:"Parameters & weightage",render:renderPerfParams}]);
+  if(which==="firstaid") openBig("Monitoring & Consumption Report", [{key:"entries",label:"Entries",render:b=>renderFaReport("entries",b)},{key:"usage",label:"Consumption summary",render:b=>renderFaReport("usage",b)}]);
   if(which==="leaders" && isAdmin()) openBig("Zone Leaders", [{key:"leaders",label:"Zone Leaders",render:b=>renderPeople("leaders",b)}]);
   if(which==="registered" && isAdmin()) openBig("Registered Users", [{key:"registered",label:"Registered Users",render:b=>renderPeople("registered",b)}]);
 }
@@ -1307,7 +1484,7 @@ function drawIssues(){
   b.innerHTML='<div class="tbl-wrap"><table class="issues"><thead><tr><th>S. No.</th><th>Timestamp</th><th>Emp Name</th><th>Phone No.</th><th>Department</th><th>Description</th><th>Attachment (Optional)</th><th style="text-align:center">Actions</th></tr></thead><tbody>'+
     list.map(i=>'<tr><td class="id">'+esc(i.id)+'</td><td class="nowrap">'+esc(fmtDT(i.created_at))+'</td><td>'+esc(i.employee_name)+'</td><td class="nowrap">'+esc(i.phone||"—")+'</td><td>'+esc(i.department)+'</td>'+
       '<td class="prob">'+esc(i.problem)+'</td><td>'+(i.image_path?'<button class="btn small ghost" data-img="'+esc(i.image_path)+'">View</button>':'<span class="help">—</span>')+'</td>'+
-      '<td class="nowrap" style="text-align:center"><span class="pill s-'+cls(i.status)+'">'+esc(i.status)+'</span> <button class="gear" data-edit="'+esc(i.id)+'" title="Update" aria-label="Update issue '+esc(i.id)+'">'+GEAR+'</button></td></tr>').join("")+
+      '<td class="nowrap" style="text-align:center"><span class="pill s-'+cls(i.status)+'">'+esc(i.status)+'</span>'+(i.status!=="Completed"||isAdmin()?' <button class="gear" data-edit="'+esc(i.id)+'" title="Update" aria-label="Update issue '+esc(i.id)+'">'+GEAR+'</button>':'')+'</td></tr>').join("")+
     '</tbody></table></div><div class="foot"><span class="msg help">'+list.length+' issue(s) shown'+(MI.status!=="All"?' · '+esc(MI.status):'')+'</span></div>';
   b.onclick=e=>{ const g=e.target.closest("[data-edit]"), im=e.target.closest("[data-img]");
     if(im) showImage(im.dataset.img,"Attachment");
@@ -1537,32 +1714,32 @@ async function renderPerfParams(box){
     const cells=PP.rows.map(r=>{ const c=perfCounts(r.source), auto=autoScore(r.weight,c), e=PP.ev[r.name]||{};
       const val = e.overridden ? e.score : auto; if(r.active!==false && val!=null){ total+=Number(val); any=true; } return {c,auto,e,val}; });
     total=r1(total);
-    box.innerHTML='<div class="toolbar wrapbar" style="padding:0 0 12px">'+
-        '<label class="help">Month <input type="month" id="ppM" value="'+esc(PP.month)+'" style="width:auto"></label>'+
-        '<label class="help">Zone leader <select id="ppL" style="width:auto;min-width:230px">'+(PP.leaders.length?'':'<option value="__all">No zone leaders yet</option>')+
-          PP.leaders.map(l=>'<option value="'+esc(l.id)+'"'+(PP.leader===l.id?' selected':'')+'>'+esc(l.full_name)+(l.department?' · '+esc(l.department):'')+'</option>').join("")+'</select></label>'+
-        '<span class="grow"></span><span class="chip">'+esc(monthLabel(PP.month))+' · '+esc(who)+' · '+nD+' daily / '+nW+' weekly checklist(s)</span></div>'+
-      '<p class="help" style="margin-top:0"><b>Weightage %</b> is worked out from the checklist: Max. Weightage × Yes ÷ (Yes + No) for the linked rows in the chosen month (NA rows are not counted). '+
-        (single?'Admin and the Admin &amp; Civil Manager can type or change it; the checklist value stays shown underneath.':'Add zone leaders (people with Checklist access) to start.')+
-        (adm?' Max. Weightage % is fixed by Admin and must add up to 100%.':'')+'</p>'+
-      '<div class="card"><div class="tbl-wrap"><table class="pp"><thead><tr><th>S. No.</th><th>Performance Parameters</th><th>Checklist section</th><th>Max. Weightage %</th><th>Weightage %</th><th>Remarks (Optional)</th>'+(adm?'<th>Active</th><th></th>':'')+'</tr></thead><tbody>'+
+    box.innerHTML='<div class="toolbar wrapbar" style="padding:0 0 12px"><div class="filter-wrap"><button class="btn ghost" id="ppFilterBtn">&#9660; Filter</button></div></div>'+
+      '<div class="card"><div class="tbl-wrap"><table class="pp"><thead><tr><th>S. No.</th><th>Performance Parameters</th><th>Max. Weightage %</th><th>Weightage %</th><th>Remarks (Optional)</th>'+(adm?'<th>Active</th><th></th>':'')+'</tr></thead><tbody>'+
       PP.rows.map((r,i)=>{ const on=r.active!==false, e=PP.ev[r.name]||{}; const wCell=perfWCell(r,i,single);
         return '<tr data-i="'+i+'"'+(on?'':' class="inactive"')+'>'+
           '<td style="width:66px">'+(adm?'<input type="number" class="ppN" min="1" value="'+esc(r.sno)+'">':esc(r.sno))+'</td>'+
           '<td style="min-width:190px">'+(adm?'<input type="text" class="ppName" value="'+esc(r.name)+'">':'<b>'+esc(r.name)+'</b>')+'</td>'+
-          '<td style="min-width:190px">'+(adm?'<select class="ppSrc">'+srcOpts.map(o=>'<option value="'+esc(o[0])+'"'+((r.source||"")===o[0]?' selected':'')+'>'+esc(o[1])+'</option>').join("")+((r.source&&!srcOpts.some(o=>o[0]===r.source))?'<option value="'+esc(r.source)+'" selected>'+esc(r.source)+'</option>':'')+'</select>'
-                                              :esc((srcOpts.find(o=>o[0]===(r.source||""))||["",r.source||"—"])[1]))+'</td>'+
           '<td style="width:110px">'+(adm?'<input type="number" class="ppW" min="0" max="100" step="0.5" value="'+esc(Number(r.weight))+'">':'<b>'+esc(Number(r.weight))+'</b>')+'</td>'+
           '<td class="wcell" style="min-width:170px">'+wCell+'</td>'+
           '<td style="min-width:200px">'+(single&&on?'<input type="text" class="ppRm" value="'+esc(e.remark||"")+'" placeholder="Optional">':'<span class="help">'+(single?'':'—')+'</span>')+'</td>'+
           (adm?'<td style="width:56px;text-align:center"><input type="checkbox" class="ppA"'+(on?' checked':'')+'></td><td style="width:80px"><button class="btn small danger" data-del>Delete</button></td>':'')+'</tr>'; }).join("")+
-      '<tr class="totrow"><td></td><td colspan="2" style="text-align:right"><b>Total</b></td><td><b class="tot '+(maxSum===100?'good':'low')+'" id="ppSum">'+maxSum+'%</b></td>'+
+      '<tr class="totrow"><td></td><td style="text-align:right"><b>Total</b>'+(single?' <span class="help">— '+esc(who)+', '+esc(monthLabel(PP.month))+'</span>':'')+'</td><td><b class="tot '+(maxSum===100?'good':'low')+'" id="ppSum">'+maxSum+'%</b></td>'+
         '<td><b class="tot '+(!any?'':total>=80?'good':total>=60?'mid':'low')+'" id="ppTot">'+(any?total+'%':'—')+'</b></td><td'+(adm?' colspan="3"':'')+'>'+
         (single&&PP.evRow?'<span class="help">Saved by '+esc(PP.evRow.evaluated_by_name||"—")+' · '+esc(fmtDT(PP.evRow.updated_at))+'</span>':'')+'</td></tr>'+
       '</tbody></table></div><div class="foot"><span class="msg" id="ppMsg"></span><button class="btn ghost" id="ppCsv">&#11015; Download CSV</button>'+
         (adm?'<button class="btn ghost" id="ppAdd">+ Add parameter</button>':'')+'<button class="btn" id="ppSave">Save</button></div></div>';
-    $("#ppM",box).onchange=async e=>{ PP.month=e.target.value||monthNow(); await loadPerfMonth(); draw(); };
-    $("#ppL",box).onchange=async e=>{ PP.leader=e.target.value; await loadPerfMonth(); draw(); };
+    $("#ppFilterBtn",box).onclick=()=>{
+      const wrap=$("#ppFilterBtn",box).parentElement, old=$(".popup",wrap); if(old){ old.remove(); return; }
+      const pp=document.createElement("div"); pp.className="popup"; pp.style.left="0"; pp.style.right="auto"; pp.style.width="320px";
+      pp.innerHTML='<div class="field"><label>Month</label><input type="month" id="pfM" value="'+esc(PP.month)+'"></div>'+
+        '<div class="field"><label>Zone leader</label><select id="pfL">'+(PP.leaders.length?'':'<option value="__all">No zone leaders yet</option>')+
+          PP.leaders.map(l=>'<option value="'+esc(l.id)+'"'+(PP.leader===l.id?' selected':'')+'>'+esc(l.full_name)+(l.department?' · '+esc(l.department):'')+'</option>').join("")+'</select></div>'+
+        '<div class="row"><button class="btn ghost small" id="pfX">Cancel</button><button class="btn small" id="pfOk">Apply</button></div>';
+      wrap.appendChild(pp);
+      $("#pfX",pp).onclick=()=>pp.remove();
+      $("#pfOk",pp).onclick=async ()=>{ PP.month=$("#pfM",pp).value||monthNow(); PP.leader=$("#pfL",pp).value; pp.remove(); await loadPerfMonth(); draw(); };
+    };
     if($("#ppAdd",box)) $("#ppAdd",box).onclick=()=>{ PP.rows.push({sno:PP.rows.reduce((m,r)=>Math.max(m,+r.sno||0),0)+1,name:"",weight:0,active:true,source:""}); draw(); };
     $("#ppCsv",box).onclick=perfCsvAll;
     $("#ppSave",box).onclick=()=>savePerf(box, draw);
